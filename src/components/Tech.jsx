@@ -26,22 +26,21 @@ const GROUPS = ["All", "Languages", "Backend", "Frontend", "Database", "Tools"];
 /* ============================================================
    TECH — THE HELIX CONVEYOR (all-new template).
 
-   The stack is mounted on a true 3D ring. YOUR SCROLL is the
-   motor: every pixel you scroll turns the helix and flies the
-   next technology to the front, where it ignites — glow ring,
-   light burst, dossier print. Orbiting light streaks ride the
-   ring, the floor reflects the front tool, and a tick rail
-   tracks your position.
+   The stack is mounted on a true 3D ring. On phones, horizontal
+   swipe rotates the ring and flies the next technology to the
+   front, where it ignites — glow ring, light burst, dossier print.
+   Orbiting light streaks ride the ring, the floor reflects the
+   front tool, and a tick rail tracks your position.
 
    Two choreographies, both fully 3D + light:
    · LAPTOP — the whole helix leans toward your cursor
-   · MOBILE — the helix breathes (auto sway) while scroll
-     turns it 1:1, so the effect stays in your thumb's control
+   · MOBILE — the helix breathes (auto sway) while horizontal
+     swipe turns it, so vertical page scroll stays normal
 
-   Engine: one scroll-scrubbed proxy → a single render pass
-   writes rotation + per-cell scale/opacity (transform only).
-   No rAF loops, no drag handlers — nothing can ever fight the
-   page scroll on touch screens. The whole setup lives in one
+   Engine: one render pass writes rotation + per-cell scale/
+   opacity (transform only). Horizontal touch gestures rotate
+   the ring; vertical touch gestures remain native page scroll.
+   The whole setup lives in one
    gsap.context so a filter change rebuilds it cleanly.
 ============================================================ */
 export default function Tech() {
@@ -99,6 +98,11 @@ export default function Tech() {
     const extra = [];
     const state = { armed: false, dealing: false, settled: false, front: -1, p: 0 };
     let sway = null; /* mobile breath — started only after the entrance settles */
+    let swipeRot = 0;
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeStartRot = 0;
+    let swipeAxis = "";
 
     const ctx = gsap.context(() => {
       /* geometry: ring radius from the stage width */
@@ -109,18 +113,17 @@ export default function Tech() {
       };
       setRadius();
 
-      /* pin length: one technology per step of scroll */
-      const stepVh = isMobile() ? 26 : 30;
-      wrap.style.height = `calc(100svh + ${Math.round((N - 1) * stepVh)}vh)`;
+      /* normal page scroll: the stack occupies one viewport */
+      wrap.style.height = "100svh";
 
       const items = gsap.utils.toArray(".hx-item", stage);
       const cells = items.map((it) => it.firstElementChild);
       const ticks = gsap.utils.toArray(".hx-tickdot", sec);
 
-      /* ---------- the single render pass (scroll truth → DOM) ---------- */
-      const render = (p, force) => {
+      /* ---------- the single render pass (rotation truth → DOM) ---------- */
+      const render = (p, force, rotOverride) => {
         state.p = p;
-        const rot = -360 * p;
+        const rot = rotOverride ?? -360 * p;
         ring.style.transform = `rotateY(${rot.toFixed(3)}deg)`;
 
         let bestI = 0;
@@ -206,18 +209,6 @@ export default function Tech() {
         if (r.top < window.innerHeight * 0.82) requestAnimationFrame(enter);
         else ScrollTrigger.create({ trigger: wrap, start: "top 82%", once: true, onEnter: enter });
 
-        /* ---------- the motor: your scroll turns the ring ---------- */
-        gsap.to(state, {
-          p: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: wrap,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.7,
-          },
-          onUpdate: () => render(state.p),
-        });
       } else {
         state.armed = true;
         gsap.set(tilt, { rotationX: -8, transformPerspective: 1200 });
@@ -248,8 +239,7 @@ export default function Tech() {
           stage.removeEventListener("pointerleave", onLeave);
         });
       } else if (!REDUCED) {
-        /* MOBILE — the helix breathes while scroll turns it
-           (relative tween: oscillates the settled -8° base ±3°) */
+        /* MOBILE — the helix breathes; horizontal swipe rotates the ring */
         sway = gsap.to(tilt, {
           rotationX: "+=3",
           duration: 3.2,
@@ -258,13 +248,48 @@ export default function Tech() {
           ease: "sine.inOut",
           paused: true,
         });
+        const onPointerDown = (e) => {
+          if (e.pointerType !== "touch") return;
+          swipeStartX = e.clientX;
+          swipeStartY = e.clientY;
+          swipeStartRot = swipeRot;
+          swipeAxis = "";
+        };
+        const onPointerMove = (e) => {
+          if (e.pointerType !== "touch" || !swipeStartX) return;
+          const dx = e.clientX - swipeStartX;
+          const dy = e.clientY - swipeStartY;
+          if (!swipeAxis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+            swipeAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          }
+          if (swipeAxis !== "x") return;
+          e.preventDefault();
+          swipeRot = swipeStartRot + dx * 0.55;
+          render(state.p, false, swipeRot);
+        };
+        const onPointerEnd = (e) => {
+          if (e.pointerType !== "touch") return;
+          swipeStartX = 0;
+          swipeStartY = 0;
+          swipeAxis = "";
+        };
+        stage.addEventListener("pointerdown", onPointerDown, { passive: true });
+        stage.addEventListener("pointermove", onPointerMove, { passive: false });
+        stage.addEventListener("pointerup", onPointerEnd, { passive: true });
+        stage.addEventListener("pointercancel", onPointerEnd, { passive: true });
         extra.push(() => sway && sway.kill());
+        extra.push(() => {
+          stage.removeEventListener("pointerdown", onPointerDown);
+          stage.removeEventListener("pointermove", onPointerMove);
+          stage.removeEventListener("pointerup", onPointerEnd);
+          stage.removeEventListener("pointercancel", onPointerEnd);
+        });
       }
 
       /* radius reacts to resizes */
       const onResize = () => {
         setRadius();
-        render(state.p, true);
+        render(state.p, true, swipeRot);
       };
       window.addEventListener("resize", onResize);
       extra.push(() => window.removeEventListener("resize", onResize));
@@ -293,8 +318,8 @@ export default function Tech() {
           {TECH.length} tools on one <em className="serif">helix</em>.
         </h2>
         <p className="hx-sub">
-          The stack spins on a 3D ring and <b>your scroll is the motor</b> — every turn flies the next
-          tool to the front and ignites it.
+          The stack sits on a 3D ring. On phones, <b>swipe left or right across the stack</b> to rotate
+          it and bring each tool to the front. Vertical scrolling stays normal.
         </p>
 
         <div className="hx-filters" role="tablist" aria-label="Technology groups">
@@ -314,7 +339,7 @@ export default function Tech() {
         </div>
       </div>
 
-      {/* ---------- the scroll-driven helix ---------- */}
+      {/* ---------- the normal-scroll helix ---------- */}
       <div className="hx-wrap" ref={wrapRef}>
         <div className="hx-sticky">
           <div className="hx-stage" ref={stageRef}>

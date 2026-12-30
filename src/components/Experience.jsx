@@ -166,7 +166,7 @@ export default function Experience() {
               </div>
               <div className="xp2-drow">
                 <dt>Period</dt>
-                <dd>Jan 2026 — Present</dd>
+                <dd>Jan 2026 — Sep 2026</dd>
               </div>
               <div className="xp2-drow">
                 <dt>Project</dt>

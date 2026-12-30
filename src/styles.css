@@ -2451,11 +2451,11 @@ body.has-cursor [data-cursor] {
     left: 50%;
     top: auto;
     bottom: -36px;
-    width: 48px;
+    width: 96px;
     height: 48px;
     justify-content: center;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 10px;
     transform: translateX(-50%);
   }
 
@@ -6728,12 +6728,12 @@ body.has-cursor [data-cursor] {
 
 /* ============================================================
    TECHNOLOGY — THE HELIX CONVEYOR (all-new template)
-   The stack spins on a true 3D ring and the visitor's SCROLL is
-   the motor. Each turn flies the next tool to the front where it
-   ignites: glow core, pulse ring, dossier print, floor light.
+   The stack sits on a true 3D ring. On phones, a horizontal swipe
+   rotates the ring; vertical scrolling remains normal. Each turn
+   flies the next tool to the front where it ignites.
    Orbiting light streaks ride the ring; a tick rail tracks
    position. Laptop: the helix leans toward the cursor.
-   Mobile: the helix breathes while scroll turns it 1:1.
+   Mobile: the helix breathes while horizontal swipe turns it.
 ============================================================ */
 .hx-head {
   max-width: 1240px;

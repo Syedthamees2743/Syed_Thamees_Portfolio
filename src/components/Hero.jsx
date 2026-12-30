@@ -367,7 +367,7 @@ export default function Hero({ playIntro }) {
                         <p className="f-name">{PROFILE.name}</p>
                         <p className="f-place">KOCHI · IN</p>
                       </div>
-                      <p className="f-role">PYTHON DJANGO — FULL STACK DEV</p>
+                      <p className="f-role">PYTHON — FULL STACK DEV</p>
                       <p className="f-id">PASS · STD-2743</p>
                       <span className="np-bars" aria-hidden="true">
                         <i className="b1" />

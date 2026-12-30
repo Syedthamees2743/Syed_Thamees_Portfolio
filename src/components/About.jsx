@@ -9,17 +9,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 const STATS = [
   { n: 3, plus: true, label: "Projects Built", note: "1" },
-  { n: 4, plus: false, label: "Certifications", note: "2" },
+  { n: 3, plus: false, label: "Certifications", note: "2" },
   { n: 16, plus: true, label: "Technologies", note: "3" },
 ];
 
 /* Career milestones — consistent with data.js (education, certs, internships) */
 const ROADMAP = [
   { y: "2021", t: "B.E. Computer Science begins", o: "Nellai College of Engineering — Tamil Nadu" },
-  { y: "2024", t: "Full stack foundations certified", o: "Udemy Academy — Web Bootcamp + React e-commerce" },
+  { y: "2024", t: "Full stack foundations certified", o: "Udemy Academy — Complete Full Stack Web Development Bootcamp" },
   { y: "2024", t: "First industry exposure", o: "AI & ML Internship — Neural Transformers AI, Chennai" },
   { y: "2025", t: "Graduated B.E. CSE", o: "CGPA 7.3 / 10 — Nellai College of Engineering" },
-  { y: "2026", t: "Python Full Stack Intern", o: "Futura Labs — Kochi, Kerala", live: true },
+  { y: "2026", t: "Python Full Stack Intern", o: "Futura Labs — Kochi, Kerala" },
 ];
 
 /* ============================================================
@@ -205,13 +205,14 @@ export default function About() {
 
           <div className="ed-copy">
             <p className="ed-lead">
-              I&apos;m Syed Thameesudeen — a <mark>Python Django</mark> full stack developer from{" "}
+              I&apos;m Syed Thameesudeen — a <mark>Python</mark> full stack developer from{" "}
               <mark>Kochi</mark> who treats every endpoint, query and pixel as part of <mark>one system</mark>.
             </p>
             <p className="ed-bio">
-              Trained across structured internships and production-grade builds, I work end-to-end: robust
-              Django backends, decoupled REST APIs, secure JWT sessions and React interfaces that stay fast
-              on real devices. The Gazette below records the journey so far.
+              Python Full Stack Developer with internship and academic project experience in developing
+              responsive web applications using Python, Django, Django REST Framework, React.js and
+              PostgreSQL. Skilled in REST API integration, JWT authentication, role-based access control,
+              database management and frontend development.
             </p>
             <ul className="ed-keys">
               <li>PYTHON</li>
@@ -314,7 +315,7 @@ export default function About() {
               <p className="big">Python Full Stack Intern</p>
               <p className="co">Futura Labs — Kochi, Kerala</p>
               <span className="ed-live mono">
-                <i aria-hidden="true"></i>ACTIVE · JAN 2026 — PRESENT
+                <i aria-hidden="true"></i>COMPLETED · JAN — SEP 2026
               </span>
             </div>
 
