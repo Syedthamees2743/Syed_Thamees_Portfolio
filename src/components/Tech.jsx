@@ -108,7 +108,10 @@ export default function Tech() {
       /* geometry: ring radius from the stage width */
       const setRadius = () => {
         const W = stage.clientWidth || 900;
-        const R = W < 900 ? 360 : Math.max(290, Math.min(W * 0.3, 450));
+        const R =
+          W < 900
+            ? Math.max(210, Math.min(W * 0.55, 280))
+            : Math.max(290, Math.min(W * 0.3, 450));
         stage.style.setProperty("--hx-r", Math.round(R) + "px");
       };
       setRadius();
