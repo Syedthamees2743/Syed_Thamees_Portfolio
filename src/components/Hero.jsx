@@ -290,26 +290,12 @@ export default function Hero({ playIntro }) {
     };
   }, []);
 
-  /* play after the intro; replay when you return to the top */
+  /* play once after the intro — returning to the top never replays it */
   useLayoutEffect(() => {
     if (!playIntro || !tlRef.current) return;
     tlRef.current.restart();
     if (floatRef.current) floatRef.current.play();
   }, [playIntro]);
-
-  useEffect(() => {
-    if (!tlRef.current) return;
-    let armed = false;
-    const onScroll = () => {
-      if (window.scrollY < 8) {
-        if (armed && tlRef.current) tlRef.current.restart();
-      } else {
-        armed = true;
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const chipTech = FLOAT_CHIPS.map((id) => TECH.find((t) => t.id === id)).filter(Boolean);
 

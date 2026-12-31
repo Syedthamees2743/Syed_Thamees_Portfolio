@@ -241,7 +241,8 @@ export default function Tech() {
       pulseTweens.forEach((t) => (on ? t.play() : t.pause()));
     };
 
-    /* first ignition — wait until the board scrolls into view */
+    /* first ignition — wait until the board scrolls into view.
+       Re-entering the board replays the chips one by one. */
     const r0 = stage.getBoundingClientRect();
     const ignite = () => {
       dealChips(false);
@@ -254,8 +255,8 @@ export default function Tech() {
       ScrollTrigger.create({
         trigger: stage,
         start: "top 88%",
-        once: true,
         onEnter: ignite,
+        onEnterBack: ignite,
       });
     }
 
@@ -506,6 +507,28 @@ export default function Tech() {
           start: "top 96%",
         },
       ]);
+
+      const fan = fanRef.current;
+      const cards = fan ? gsap.utils.toArray(".cf-card", fan) : [];
+      if (cards.length) {
+        const cardTl = gsap.timeline({ paused: true }).fromTo(
+          cards,
+          { clipPath: "inset(0 100% 0 0)" },
+          {
+            clipPath: "inset(0 0% 0 0)",
+            duration: 0.42,
+            stagger: 0.055,
+            ease: "power2.out",
+            clearProps: "clipPath",
+          },
+        );
+        ScrollTrigger.create({
+          trigger: fan,
+          start: "top 88%",
+          onEnter: () => cardTl.restart(),
+          onEnterBack: () => cardTl.restart(),
+        });
+      }
     }, sec);
     return () => ctx.revert();
   }, [MOBILE]);
