@@ -1,0 +1,787 @@
+/* ============================================================
+   STYLES C — TECH v6 "THE CIRCUIT LAB"
+
+   Desktop: a real 3D printed circuit board — tilted into
+   depth, IC chips standing on solder mask, copper traces with
+   traveling light pulses, an oscilloscope dossier.
+   Mobile: the 3D DEAL RACK — a coverflow of DIMM cards in
+   true perspective with generous spacing.
+============================================================ */
+
+.cb-head {
+  max-width: 1480px;
+  margin: 0 auto clamp(30px, 5vh, 54px);
+}
+
+.cb-h {
+  font-family: var(--f-d);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(36px, 6vw, 92px);
+  line-height: 0.97;
+  letter-spacing: -0.02em;
+}
+
+.cb-h .serif {
+  text-transform: none;
+  color: var(--accent);
+  font-size: 1.04em;
+}
+
+.cb-sub {
+  margin-top: 16px;
+  max-width: 66ch;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.cb-sub b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* rolling stack reel */
+.cb-reel {
+  position: relative;
+  max-width: 1480px;
+  margin: 26px auto 30px;
+  overflow: hidden;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  background: rgba(var(--ink-rgb), 0.025);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.cb-reel-track {
+  display: flex;
+  width: max-content;
+  animation: cbReel 32s linear infinite;
+  will-change: transform;
+}
+
+.cb-reel:hover .cb-reel-track {
+  animation-play-state: paused;
+}
+
+.cb-reel-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  padding: 11px 22px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+}
+
+.cb-reel-item:hover,
+.cb-reel-item.is-active {
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.07);
+}
+
+.cb-reel-item img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+@keyframes cbReel {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- filter tabs ---------- */
+.cb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 26px;
+}
+
+.cb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-m);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: rgba(var(--ink-rgb), 0.03);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  padding: 9px 15px;
+  cursor: pointer;
+  transition: color 0.3s, border-color 0.3s, background 0.3s, transform 0.3s var(--ease),
+    box-shadow 0.3s;
+}
+
+.cb-tab i {
+  font-style: normal;
+  font-size: 8px;
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 1px 5px;
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.cb-tab:hover {
+  color: var(--ink);
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.4);
+}
+
+.cb-tab.is-on {
+  color: var(--ink);
+  border-color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.08);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.16), inset 0 0 12px rgba(var(--accent-rgb), 0.05);
+}
+
+.cb-tab.is-on i {
+  color: var(--accent);
+  border-color: rgba(var(--accent-rgb), 0.5);
+}
+
+/* ============================================================
+   THE LAB — board + dossier (desktop)
+============================================================ */
+.cb-lab {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: clamp(20px, 2.6vw, 40px);
+  align-items: start;
+}
+
+.cb-stage {
+  position: relative;
+  perspective: 1500px;
+}
+
+.cb-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---------- the PCB ---------- */
+.cb-board {
+  position: relative;
+  aspect-ratio: 1000 / 560;
+  border-radius: 24px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(120% 130% at 50% -20%, rgba(var(--accent-rgb), 0.07), transparent 55%),
+    linear-gradient(165deg, var(--bg-2), var(--bg-3));
+  box-shadow:
+    0 44px 80px rgba(0, 0, 0, 0.45),
+    0 0 60px rgba(var(--accent-rgb), 0.07),
+    inset 0 1px 0 rgba(var(--ink-rgb), 0.05);
+  transform-style: preserve-3d;
+}
+
+[data-theme="light"] .cb-board {
+  box-shadow:
+    0 34px 64px rgba(17, 16, 14, 0.16),
+    0 0 44px rgba(var(--accent-rgb), 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* solder mask — dot grid + corner rings */
+.cb-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(var(--ink-rgb), 0.1) 1px, transparent 1.6px),
+    radial-gradient(circle at 0 0, transparent 0, transparent 100%);
+  background-size: 30px 30px, auto;
+  -webkit-mask-image: radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 96%);
+  mask-image: radial-gradient(120% 120% at 50% 50%, #000 55%, transparent 96%);
+}
+
+/* mounting screws in the corners */
+.cb-mask::before,
+.cb-mask::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--ink-rgb), 0.16);
+  background: radial-gradient(circle, rgba(var(--ink-rgb), 0.12) 0 3px, transparent 4px);
+}
+
+.cb-mask::before {
+  top: 14px;
+  left: 14px;
+  box-shadow: calc(100% + 100%) 0 0 0 transparent, calc(100vw - 28px) 0 0 0 rgba(0, 0, 0, 0);
+}
+
+.cb-mask::after {
+  bottom: 14px;
+  right: 14px;
+}
+
+/* ---------- copper traces ---------- */
+.cb-traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cb-trace {
+  fill: none;
+  stroke: rgba(var(--ink-rgb), 0.16);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.35s, filter 0.35s, stroke-width 0.35s;
+}
+
+.cb-trace.is-hot {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.9));
+}
+
+/* solder pads — a ring where every trace meets its chip */
+.cb-pad {
+  fill: var(--bg-2);
+  stroke: rgba(var(--ink-rgb), 0.22);
+  stroke-width: 2;
+  transition: stroke 0.35s, fill 0.35s;
+}
+
+.cb-pad.is-hot {
+  fill: var(--accent);
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.9));
+}
+
+.cb-pulse {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 1));
+}
+
+/* ---------- the IC packages ---------- */
+.cb-chip {
+  position: absolute;
+  width: 16.5%;
+  aspect-ratio: 5 / 4.1;
+  translate: 0 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding: 6% 4%;
+  border-radius: clamp(8px, 1.1vw, 13px);
+  background: linear-gradient(160deg, var(--bg-3), var(--bg-2));
+  border: 1px solid var(--line-2);
+  box-shadow:
+    0 14px 26px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(var(--ink-rgb), 0.07);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ease), border-color 0.35s, box-shadow 0.35s;
+  will-change: transform;
+}
+
+[data-theme="light"] .cb-chip {
+  box-shadow:
+    0 12px 22px rgba(17, 16, 14, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* the chip lifts out of its socket */
+.cb-chip:hover,
+.cb-chip.is-act {
+  transform: translate(-50%, -50%) translateZ(34px) scale(1.03);
+  border-color: rgba(var(--accent-rgb), 0.65);
+  box-shadow:
+    0 26px 44px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(var(--accent-rgb), 0.22),
+    inset 0 1px 0 rgba(var(--ink-rgb), 0.09);
+  z-index: 30;
+}
+
+/* IC legs — both flanks */
+.cb-chip-pin {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  width: 5px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(var(--ink-rgb), 0.4) 0 32%,
+    transparent 32% 50%
+  );
+  background-size: 5px 9px;
+  background-repeat: repeat-y;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(var(--ink-rgb), 0.42) 0 3px,
+    transparent 3px 8px
+  );
+}
+
+.cb-chip-pin.pl {
+  left: -5px;
+}
+
+.cb-chip-pin.pr {
+  right: -5px;
+}
+
+/* pin-1 index dot */
+.cb-chip-notchole {
+  position: absolute;
+  top: 7%;
+  left: 8%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.75);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.7);
+}
+
+.cb-chip-ic {
+  display: grid;
+  place-items: center;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: rgba(var(--ink-rgb), 0.04);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.28);
+}
+
+.cb-chip-ic img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+}
+
+.cb-chip-name {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(9px, 0.95vw, 13px);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.cb-chip-tier {
+  font-style: normal;
+  font-size: clamp(6px, 0.55vw, 8px);
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+}
+
+.cb-chip.is-core .cb-chip-ic {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.28), 0 0 16px rgba(var(--accent-rgb), 0.22);
+}
+
+.cb-stage-note {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+}
+
+/* ---------- the oscilloscope dossier ---------- */
+.cb-dossier {
+  position: relative;
+  border-radius: 18px;
+  padding: 26px 26px 24px;
+  background: linear-gradient(165deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cb-dossier::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.8), transparent);
+}
+
+/* the scope waveform strip */
+.cb-dscope {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 8px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+  padding-bottom: 11px;
+  border-bottom: 1px dashed var(--line-2);
+}
+
+.cb-dscope i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: cbBlink 1.6s ease infinite;
+}
+
+@keyframes cbBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.cb-dossier::after {
+  content: "";
+  position: absolute;
+  top: 44px;
+  left: 26px;
+  right: 26px;
+  height: 26px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 13px,
+    rgba(var(--accent-rgb), 0.16) 13px 14px
+  );
+  -webkit-mask-image: linear-gradient(90deg, #000 0 22px, #0000 40px, #0000 calc(100% - 46px), #000 calc(100% - 20px));
+  mask-image: linear-gradient(90deg, #000 0 22px, #0000 40px, #0000 calc(100% - 46px), #000 calc(100% - 20px));
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cb-dtag {
+  align-self: flex-start;
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.06);
+  border-radius: 7px;
+  padding: 5px 11px;
+}
+
+.cb-dname {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(22px, 1.9vw, 29px);
+  line-height: 1.08;
+  margin-top: 22px;
+}
+
+.cb-ddesc {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.cb-drel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cb-drel em {
+  font-style: normal;
+  font-family: var(--f-m);
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+  width: 100%;
+}
+
+.cb-drel i {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-style: normal;
+  font-family: var(--f-m);
+  font-size: 9px;
+  color: var(--ink-2);
+  border: 1px solid var(--line-2);
+  border-radius: 30px;
+  padding: 5px 11px 5px 6px;
+  background: rgba(var(--ink-rgb), 0.03);
+  transition: border-color 0.3s, color 0.3s;
+}
+
+.cb-drel i:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  color: var(--ink);
+}
+
+.cb-drel img {
+  width: 16px;
+  height: 16px;
+}
+
+.cb-dstatus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-2);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+}
+
+.cb-dled {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: rgba(var(--ink-rgb), 0.12);
+}
+
+.cb-dled.on {
+  background: var(--accent);
+  box-shadow: 0 0 9px rgba(var(--accent-rgb), 0.8);
+}
+
+/* ============================================================
+   MOBILE — THE 3D DEAL RACK (coverflow)
+============================================================ */
+.cf-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.cf-stage {
+  position: relative;
+  height: 330px;
+  perspective: 1300px;
+  touch-action: pan-y; /* horizontal swipes are ours, vertical scrolls the page */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cf-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 172px;
+  height: 244px;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(165deg, var(--bg-2), var(--bg-3));
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 20px 14px;
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cf-card.is-on {
+  border-color: rgba(var(--accent-rgb), 0.7);
+  box-shadow:
+    0 28px 50px rgba(0, 0, 0, 0.5),
+    0 0 34px rgba(var(--accent-rgb), 0.25);
+}
+
+.cf-socket {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+}
+
+.cf-socket img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+}
+
+.cf-socket-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(circle, rgba(var(--ink-rgb), 0.05) 0 58%, transparent 60%);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.3);
+}
+
+.cf-card.is-on .cf-socket-ring {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.3), 0 0 22px rgba(var(--accent-rgb), 0.25);
+}
+
+/* the socket notch every DIMM has */
+.cf-socket-notch {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  translate: -50% 0;
+  width: 26px;
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(var(--ink-rgb), 0.22);
+}
+
+.cf-card.is-on .cf-socket-notch {
+  background: rgba(var(--accent-rgb), 0.75);
+}
+
+.cf-name {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: 15.5px;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.cf-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cf-tier {
+  font-style: normal;
+  font-size: 7.5px;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  border-radius: 20px;
+  padding: 3px 10px;
+}
+
+.cf-cat {
+  font-style: normal;
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+}
+
+/* position dots */
+.cf-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+
+.cf-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(var(--ink-rgb), 0.18);
+  transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.cf-dot.is-on {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8);
+  transform: scale(1.3);
+}
+
+.cf-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+}
+
+.cf-note i {
+  width: 20px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1120px) {
+  .cb-lab {
+    grid-template-columns: minmax(0, 1fr) 310px;
+  }
+}
+
+@media (max-width: 899px) {
+  .cb-h {
+    font-size: clamp(32px, 9vw, 48px);
+  }
+
+  .cb-sub {
+    font-size: 13.5px;
+  }
+
+  /* filters become a horizontal scroll rail */
+  .cb-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 20px -18px 0;
+    padding: 4px 18px 10px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .cb-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cb-tab {
+    flex: 0 0 auto;
+  }
+
+  .cf-stage {
+    height: 320px;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cb-reel-track {
+    animation: none;
+  }
+
+  .cb-dscope i {
+    animation: none;
+  }
+
+  .cb-chip,
+  .cf-card {
+    transition: none;
+  }
+}

@@ -10,9 +10,9 @@ const SUN_PATH =
   "M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z";
 const MOON_PATH = "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z";
 
-/* The four signature palettes — order = cycle order. EMBER is the
-   new default: warm noir · ember orange · amber gold. */
+/* Signature palettes — RDR2 is the new default. */
 const PALETTES = [
+  { id: "rdr2", label: "RDR2", dot: "#b33a24" },
   { id: "ember", label: "EMBER", dot: "#ff6a3c" },
   { id: "sapphire", label: "SAPPHIRE", dot: "#5b8cff" },
   { id: "amethyst", label: "AMETHYST", dot: "#b78ce8" },
@@ -26,6 +26,7 @@ const SECTIONS = [
   ["work", "04", "WORK"],
   ["certs", "05", "CERTIFICATIONS"],
   ["contact", "06", "CONTACT"],
+  ["arcade", "07", "ARCADE"],
 ];
 
 export default function Navbar() {
@@ -43,9 +44,13 @@ export default function Navbar() {
   const [palette, setPalette] = useState(() => {
     try {
       const p = localStorage.getItem("palette");
-      return PALETTES.some((x) => x.id === p) ? p : "ember";
+      if (p === "ember") {
+        localStorage.setItem("palette", "rdr2");
+        return "rdr2";
+      }
+      return PALETTES.some((x) => x.id === p) ? p : "rdr2";
     } catch {
-      return "ember";
+      return "rdr2";
     }
   });
   const [open, setOpen] = useState(false);
@@ -428,7 +433,7 @@ export default function Navbar() {
                   <span>{name}</span>
                 </span>
                 <span className="mi-tag">
-                  {["OVERVIEW", "TRAJECTORY", "THE STACK", "CASE STUDY", "ARCHIVE", "SIGNAL"][i]}
+                  {["OVERVIEW", "TRAJECTORY", "THE STACK", "CASE STUDY", "ARCHIVE", "SIGNAL", "PLAY"][i]}
                 </span>
               </a>
             ))}
@@ -448,6 +453,9 @@ export default function Navbar() {
               <span className="mono">NETWORK</span>
               <a href={PROFILE.linkedin} target="_blank" rel="noopener">
                 LinkedIn Profile ↗
+              </a>
+              <a href={PROFILE.github} target="_blank" rel="noopener">
+                GitHub Profile ↗
               </a>
             </div>
           </div>

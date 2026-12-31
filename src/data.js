@@ -2,13 +2,14 @@
 
 export const PROFILE = {
   name: "SYED THAMEESUDEEN",
-  role: "Python Full Stack Developer",
+  role: "Python Django Full Stack Developer",
   id: "ID · STD-2743",
   email: "thameessyed2743@gmail.com",
   phone: "+91 70929 60618",
   phoneHref: "tel:+917092960618",
   linkedin: "https://linkedin.com/in/syedthamees2743",
   github: "https://github.com/Syedthamees2743",
+  website: "https://syedthamees.netlify.app",
   location: "Kochi, Kerala, India",
   coordinates: "9.93°N / 76.26°E",
   timezone: "IST (UTC +5:30)",
@@ -16,46 +17,46 @@ export const PROFILE = {
 
 export const EXP = [
   {
-    t: "Developed a role-based IT Service Desk",
-    d: "Built a Django, DRF, React and PostgreSQL application with separate Admin, Employee and Technician workflows.",
+    t: "Developed a role-based IT support system",
+    d: "Built with Django, DRF, React and PostgreSQL — featuring isolated views per authenticated role.",
     tags: ["Django", "DRF", "React", "PostgreSQL"],
   },
   {
-    t: "Implemented JWT authentication & RBAC",
-    d: "Configured secure token-based sessions and role-based access control for three user roles.",
-    tags: ["JWT", "RBAC"],
+    t: "Implemented JWT authentication",
+    d: "Configured secure token-based user sessions across Admin, Employee and Technician users.",
+    tags: ["JWT", "Auth"],
   },
   {
-    t: "Built end-to-end ticket workflows",
-    d: "Handled ticket creation, assignment, SLA tracking, automated email notifications and PDF reports.",
-    tags: ["SLA", "SMTP", "PDF"],
+    t: "Built ticket management",
+    d: "Handled ticket dispatch, SLA tracking, status transitions, email notices and confirmations.",
+    tags: ["SLA", "SMTP", "Workflow"],
   },
   {
-    t: "Integrated Hugging Face NLP models",
-    d: "Used pre-trained model APIs for ticket priority classification, category tagging and FAQ suggestions.",
-    tags: ["Hugging Face", "NLP", "REST"],
+    t: "Integrated PostgreSQL via Django ORM",
+    d: "Maintained data integrity, relational queries and migrations across models.",
+    tags: ["PostgreSQL", "ORM"],
   },
   {
     t: "Connected React with Django REST APIs",
-    d: "Integrated Axios-powered React components with Django REST endpoints and PostgreSQL via ORM.",
-    tags: ["Axios", "REST", "ORM"],
+    d: "Asynchronous state updates driven by Axios into responsive components.",
+    tags: ["Axios", "REST", "Bootstrap"],
   },
   {
-    t: "Delivered responsive dashboards",
-    d: "Built responsive dashboards and analytics with React and Django REST API data.",
-    tags: ["Dashboard", "Analytics", "React"],
+    t: "Shipped the support feature set",
+    d: "Email notifications, feedback, knowledge base, dashboard analytics and PDF reports.",
+    tags: ["Analytics", "PDF", "FAQ"],
   },
   {
-    t: "Accelerated delivery with AI assistants",
-    d: "Used GitHub Copilot, Cursor and ChatGPT for full-stack development, API debugging and unit test generation.",
-    tags: ["Copilot", "Cursor", "ChatGPT"],
+    t: "Tested API endpoints & workflows",
+    d: "Verified endpoint performance and payload validation with Postman.",
+    tags: ["Postman", "Debugging", "QA"],
   },
 ];
 
 export const IMPACT = [
-  "Built a role-based Smart IT Service Desk with Django, DRF, React and PostgreSQL.",
-  "Delivered JWT authentication, RBAC, ticket workflows, SLA tracking, email notifications and PDF reports.",
-  "Integrated Hugging Face NLP APIs and used AI coding assistants to improve development speed and code quality.",
+  "Gained hands-on experience in Django REST API and React full-stack development.",
+  "Engineered JWT authentication, PostgreSQL database structures, API integration and endpoint debugging.",
+  "Successfully developed a role-based IT Service Desk & Asset Management System with a complete ticket workflow.",
 ];
 
 export const TECH = [
@@ -89,6 +90,7 @@ export const TECH = [
   {
     id: "drf",
     name: "Django REST Framework",
+    short: "Django REST",
     tier: 2,
     serif: true,
     cat: "API Layer",
@@ -142,6 +144,25 @@ export const TECH = [
     rel: ["javascript", "mongodb"],
   },
   {
+    id: "docker",
+    name: "Docker",
+    tier: 2,
+    cat: "Tool",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg",
+    desc: "Container platform for packaging applications and dependencies into repeatable environments.",
+    rel: ["kubernetes", "node", "netlify"],
+  },
+  {
+    id: "kubernetes",
+    name: "Kubernetes",
+    short: "Kubernetes",
+    tier: 2,
+    cat: "Tool",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-original.svg",
+    desc: "Container orchestration for automated deployment, scaling and service management.",
+    rel: ["docker", "node", "netlify"],
+  },
+  {
     id: "bootstrap",
     name: "Bootstrap",
     tier: 2,
@@ -179,6 +200,15 @@ export const TECH = [
     rel: ["postgresql", "node"],
   },
   {
+    id: "git",
+    name: "Git",
+    tier: 2,
+    cat: "Tool",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
+    desc: "Branch-first version control workflow behind every feature shipped.",
+    rel: ["github", "vscode"],
+  },
+  {
     id: "github",
     name: "GitHub",
     tier: 3,
@@ -195,6 +225,15 @@ export const TECH = [
     icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg",
     desc: "Primary development environment for Django and React engineering.",
     rel: ["github", "postman"],
+  },
+  {
+    id: "netlify",
+    name: "Netlify",
+    tier: 3,
+    cat: "Tool",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/netlify/netlify-original.svg",
+    desc: "Continuous deployment hosting — this portfolio ships from repo to live.",
+    rel: ["github", "react"],
   },
   {
     id: "postman",
@@ -215,8 +254,8 @@ export const CERTS = [
     arch: "ARCH-001",
     issued: "VERIFIED · ISSUED 2026",
     year: "2026",
-    course: "Python Full Stack Internship Certification",
-    domains: "Django REST · React · PostgreSQL · JWT · RBAC",
+    course: "Python Django Full Stack Internship",
+    domains: "Django REST · React · PostgreSQL · JWT Authentication",
     signer: "Futura Labs",
     awardedAt: "Kochi · Kerala",
   },
@@ -227,8 +266,20 @@ export const CERTS = [
     arch: "ARCH-002",
     issued: "VERIFIED · ISSUED 2024",
     year: "2024",
-    course: "The Complete Full Stack Web Development Bootcamp",
-    domains: "Frontend Foundations · Python · Django · Databases",
+    course: "React.js for E-Commerce Applications",
+    domains: "Hooks · State Management · Axios · Dynamic UI",
+    signer: "Udemy Academy",
+    awardedAt: "Online Program",
+  },
+  {
+    mono: "UD",
+    org: "Udemy Academy",
+    orgSub: "Online Program",
+    arch: "ARCH-003",
+    issued: "VERIFIED · ISSUED 2024",
+    year: "2024",
+    course: "The Complete Full Stack Web Bootcamp",
+    domains: "Frontend Foundations · Node.js · Python · Databases",
     signer: "Udemy Academy",
     awardedAt: "Online Program",
   },
@@ -236,7 +287,7 @@ export const CERTS = [
     mono: "NT",
     org: "Neural Transformers AI",
     orgSub: "Chennai · Tamil Nadu",
-    arch: "ARCH-003",
+    arch: "ARCH-004",
     issued: "VERIFIED · ISSUED 2024",
     year: "2024",
     course: "AI & Machine Learning Internship",
@@ -244,12 +295,38 @@ export const CERTS = [
     signer: "Neural Transformers AI",
     awardedAt: "Chennai · Tamil Nadu",
   },
+  {
+    mono: "SC",
+    org: "Scaler",
+    orgSub: "Masterclass",
+    arch: "ARCH-005",
+    issued: "VERIFIED · ISSUED 2026",
+    year: "2026",
+    course: "Fundamentals of Docker & Kubernetes",
+    domains: "Docker · Kubernetes · Container Fundamentals",
+    signer: "Scaler Masterclass",
+    awardedAt: "Online Masterclass",
+  },
 ];
+
+export const EDUCATION = {
+  degree: "B.E. Computer Science",
+  school: "Nellai College of Engineering",
+  place: "Tamil Nadu",
+  years: "2021 – 2025",
+  cgpa: "7.3 / 10",
+};
+
+export const ACADEMIC = {
+  t: "Stock Market Prediction & Tracker",
+  d: "Academic capstone — designed dashboard pages rendering stock trends, charts and prediction outputs, and coordinated the React frontend with the Python prediction model.",
+  meta: "MAY 2025 · REACT.JS · PYTHON",
+};
 
 export const LANGS = [
   { name: "Tamil", level: "Native", v: 1 },
-  { name: "English", level: "Professional", v: 0.82 },
-  { name: "Malayalam", level: "Working", v: 0.6 },
+  { name: "English", level: "Professional", v: 0.85 },
+  { name: "Malayalam", level: "Basic", v: 0.5 },
 ];
 
 export const FOCUS = [

@@ -7,6 +7,10 @@ import App from "./App.jsx";
 import { setLenis } from "./lib/scroll.js";
 import { armWatchdog, armRefresh } from "./lib/reveal.js";
 import "./styles.css";
+import "./styles-a.css";
+import "./styles-b.css";
+import "./styles-c.css";
+import "./styles-d.css";
 
 gsap.registerPlugin(ScrollTrigger);
 

@@ -133,6 +133,7 @@ export function revealCounters(scope, sel, triggerSel) {
   const tl = gsap.timeline({ paused: true });
   els.forEach((el, i) => {
     const target = +el.dataset.count || 0;
+    const dec = el.dataset.decimal === "1";
     const obj = { val: 0 };
     tl.to(
       obj,
@@ -141,7 +142,7 @@ export function revealCounters(scope, sel, triggerSel) {
         duration: 1.6,
         ease: "power2.out",
         onUpdate: () => {
-          el.textContent = Math.round(obj.val);
+          el.textContent = dec ? obj.val.toFixed(1) : String(Math.round(obj.val));
         },
       },
       i * 0.12,

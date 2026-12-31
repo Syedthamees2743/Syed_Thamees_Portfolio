@@ -1,0 +1,1492 @@
+/* ============================================================
+   STYLES D — CERTS v6 "THE GRADUATE BOOK — CENTER STAGE"
+              + CONTACT v5 "THE BEACON ARRAY"
+              + DINO RUN (the arcade)
+
+   The book is a physical object: cream certificate paper,
+   leather hardcover, gold embossing — palette-independent.
+   It stays perfectly centered, closed AND open.
+============================================================ */
+
+/* ============================================================
+   CERTS v6 — THE GRADUATE BOOK
+============================================================ */
+#certs {
+  position: relative;
+  padding: clamp(70px, 12vh, 150px) 0 clamp(60px, 10vh, 120px);
+  overflow: hidden;
+}
+
+.gb-headblock {
+  max-width: 1480px;
+  margin: 0 auto clamp(28px, 5vh, 52px);
+  padding: 0 var(--pad);
+}
+
+.gb-title {
+  margin-top: 18px;
+  font-family: var(--f-d);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(34px, 5.6vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+.gb-title .serif {
+  font-family: var(--f-s);
+  font-weight: 400;
+  text-transform: none;
+  color: var(--accent);
+}
+
+.gb-sub {
+  margin-top: 14px;
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+/* ---------------- THE SHELF ---------------- */
+.gb-shelfwrap {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  position: relative;
+  z-index: 3;
+}
+
+.gb-shelf {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(10px, 1.6vw, 20px);
+  padding: 0 2vw 12px;
+}
+
+/* a standing book spine */
+.gb-spine {
+  position: relative;
+  width: clamp(56px, 6.2vw, 84px);
+  height: clamp(150px, 17vw, 208px);
+  border-radius: 6px 10px 10px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 6px 12px;
+  transform-origin: bottom center;
+  transition: transform 0.45s var(--ease), box-shadow 0.45s, filter 0.45s;
+  box-shadow: inset -10px 0 18px rgba(0, 0, 0, 0.5), inset 3px 0 6px rgba(255, 255, 255, 0.05),
+    0 14px 26px rgba(0, 0, 0, 0.4);
+  color: #e9ddc0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* cloth tones — physical books, palette-independent */
+.gb-spine.sp-a { background: linear-gradient(115deg, #2b241c, #191510 70%); }
+.gb-spine.sp-b { background: linear-gradient(115deg, #33232a, #1d1418 70%); }
+.gb-spine.sp-c { background: linear-gradient(115deg, #20302a, #121c18 70%); }
+.gb-spine.sp-d { background: linear-gradient(115deg, #2f2a1d, #191609 70%); }
+
+.gb-spine:hover {
+  transform: translateY(-10px) rotateY(-14deg);
+  filter: brightness(1.16);
+}
+
+.gb-spine.is-on {
+  transform: translateY(-16px) rotateY(-8deg);
+  box-shadow: inset -10px 0 18px rgba(0, 0, 0, 0.5), inset 3px 0 6px rgba(255, 255, 255, 0.05),
+    0 22px 34px rgba(0, 0, 0, 0.5), 0 0 26px rgba(var(--accent-rgb), 0.35);
+}
+
+.gb-spine-txt {
+  writing-mode: vertical-rl;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gb-spine-full {
+  font-size: clamp(8px, 0.85vw, 10.5px);
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  white-space: nowrap;
+  max-height: 11em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gb-spine-code {
+  display: none;
+}
+
+.gb-spine-txt i {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #b39a63;
+}
+
+.gb-spine-bands {
+  position: absolute;
+  inset: 22% 0;
+  pointer-events: none;
+}
+
+.gb-spine-bands i {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #b39a63, transparent);
+  opacity: 0.7;
+}
+
+.gb-spine-bands i:first-child { top: 0; }
+.gb-spine-bands i:last-child { bottom: 0; }
+
+.gb-spine-no {
+  font-family: var(--f-m);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: #8f7b4e;
+}
+
+/* the shelf board */
+.gb-shelf-board {
+  display: block;
+  height: clamp(10px, 1.2vw, 14px);
+  border-radius: 4px;
+  background: linear-gradient(#3a2f22, #241c13);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  margin: 0 calc(var(--pad) - 10px);
+  position: relative;
+  z-index: -1;
+}
+
+[data-theme="light"] .gb-shelf-board {
+  background: linear-gradient(#7a6446, #4c3d29);
+}
+
+/* ---------------- THE DESK + THE BOOK ---------------- */
+.gb-deskwrap {
+  max-width: 1480px;
+  margin: clamp(30px, 5vh, 56px) auto 0;
+  padding: 0 var(--pad);
+}
+
+.gb-desk {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: clamp(48px, 7vh, 84px) 12px clamp(64px, 9vh, 110px);
+  perspective: 2200px;
+  min-height: 420px;
+}
+
+/* the desk surface */
+.gb-desk-surface {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: clamp(26px, 4vh, 44px);
+  height: clamp(120px, 18vh, 190px);
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(var(--accent-rgb), 0.09), transparent 70%),
+    linear-gradient(var(--bg-3), var(--bg-2));
+  border-top: 1px solid var(--line-2);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(var(--ink-rgb), 0.05);
+  pointer-events: none;
+}
+
+[data-theme="light"] .gb-desk-surface {
+  box-shadow: 0 30px 60px rgba(17, 16, 14, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* the warm lamp above */
+.gb-lamp {
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(72vw, 900px);
+  height: 60%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(240, 214, 150, 0.13), transparent 62%);
+  pointer-events: none;
+}
+
+/* dust motes drifting in the lamplight */
+.gb-motes i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(240, 214, 150, 0.55);
+  box-shadow: 0 0 8px rgba(240, 214, 150, 0.7);
+  pointer-events: none;
+  animation: gbMote linear infinite;
+  will-change: transform, opacity;
+}
+
+.gb-motes i:nth-child(1) { left: 30%; top: 40%; animation-duration: 9s; }
+.gb-motes i:nth-child(2) { left: 46%; top: 22%; animation-duration: 12s; animation-delay: -3s; }
+.gb-motes i:nth-child(3) { left: 62%; top: 46%; animation-duration: 10s; animation-delay: -6s; }
+.gb-motes i:nth-child(4) { left: 38%; top: 60%; animation-duration: 13s; animation-delay: -2s; }
+.gb-motes i:nth-child(5) { left: 70%; top: 30%; animation-duration: 11s; animation-delay: -8s; }
+
+@keyframes gbMote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  88% { opacity: 0.5; }
+  100% { transform: translate(26px, -60px); opacity: 0; }
+}
+
+/* the contact shadow under the book — widens as the book opens */
+.gb-book-shadow {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: clamp(40px, 6vh, 66px);
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.5), transparent 72%);
+  filter: blur(4px);
+  pointer-events: none;
+  will-change: transform;
+}
+
+[data-theme="light"] .gb-book-shadow {
+  background: radial-gradient(50% 50% at 50% 50%, rgba(17, 16, 14, 0.3), transparent 72%);
+}
+
+/* ---------- THE BOOK ----------
+   One page wide, dead-center (grid). GSAP slides it (xPercent 50)
+   as the cover swings -180°, so the SPINE lands at the centre —
+   the open two-page spread is perfectly centered.              */
+.gb-book {
+  --bw: min(44vw, 500px);
+  position: relative;
+  width: var(--bw);
+  aspect-ratio: var(--cert-ratio, 5 / 6);
+  transform-style: preserve-3d;
+  container-type: inline-size;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* ---------- THE PAGE — cream certificate paper ---------- */
+.gb-page {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(214, 178, 110, 0.1), transparent 55%),
+    linear-gradient(150deg, #f6f1e3, #eee6d2);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(120, 96, 52, 0.18);
+  overflow: hidden;
+  color: #2a241a;
+  backface-visibility: hidden;
+}
+
+[data-theme="light"] .gb-page {
+  box-shadow: 0 20px 44px rgba(17, 16, 14, 0.22), inset 0 0 0 1px rgba(120, 96, 52, 0.18);
+}
+
+/* inner light — the page glows when the book is open */
+.gb-desk.is-in .gb-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 70% at 50% 40%, rgba(255, 244, 214, 0.55), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.9s ease 0.5s;
+  pointer-events: none;
+}
+
+.gb-desk.is-in .gb-page[aria-hidden="false"]::after {
+  opacity: 1;
+}
+
+/* the page block edge — stacked pages */
+.gb-page-edge {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  right: -7px;
+  width: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: stretch;
+}
+
+.gb-page-edge i {
+  flex: 1;
+  background: linear-gradient(90deg, #e6dcc4, #f4eedd);
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 0 0 0 1px rgba(120, 96, 52, 0.12);
+}
+
+.gb-page-in {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 8cqw 7cqw 6cqw;
+  text-align: center;
+  align-items: center;
+}
+
+.gb-real-cert {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #f8f8f8;
+}
+
+/* the embossed monogram watermark filling the page's heart */
+.gb-water {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -54%;
+  font-family: var(--f-s);
+  font-style: italic;
+  font-size: 30cqw;
+  line-height: 1;
+  color: rgba(120, 96, 52, 0.09);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* a small ornamental flourish under the domains */
+.gb-flourish {
+  margin-top: 3.6cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  color: #b39a63;
+}
+
+.gb-flourish i {
+  width: 9cqw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b39a63);
+}
+
+.gb-flourish i:last-child {
+  background: linear-gradient(90deg, #b39a63, transparent);
+}
+
+.gb-flourish em {
+  font-style: normal;
+  font-size: 2.6cqw;
+}
+
+.gb-verified {
+  position: absolute;
+  top: 4.5cqw;
+  right: 5cqw;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.9cqw;
+  letter-spacing: 0.24em;
+  color: #7c6a3c;
+}
+
+.gb-verified i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7fae62;
+  box-shadow: 0 0 8px rgba(127, 174, 98, 0.9);
+}
+
+.gb-kicker {
+  margin-top: 4cqw;
+  font-size: 2.2cqw;
+  letter-spacing: 0.28em;
+  color: #8a7442;
+}
+
+.gb-course {
+  margin-top: 2.6cqw;
+  font-family: var(--f-s);
+  font-weight: 400;
+  font-size: 6.2cqw;
+  line-height: 1.12;
+  color: #241f14;
+}
+
+.gb-domains {
+  margin-top: 2.4cqw;
+  font-size: 2.7cqw;
+  letter-spacing: 0.06em;
+  color: #5d5340;
+  max-width: 82%;
+  line-height: 1.55;
+}
+
+/* guilloche rule */
+.gb-domains::after {
+  content: "";
+  display: block;
+  margin: 3.4cqw auto 0;
+  width: 54%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b39a63, transparent);
+  box-shadow: 0 2px 0 rgba(179, 154, 99, 0.25);
+}
+
+.gb-cert-foot {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4cqw;
+}
+
+.gb-sig {
+  text-align: left;
+}
+
+.gb-sig svg {
+  width: 26cqw;
+  height: auto;
+  stroke: #37301f;
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gb-sig p {
+  margin-top: 0.6cqw;
+  font-size: 1.8cqw;
+  letter-spacing: 0.16em;
+  color: #6d5f42;
+  border-top: 1px solid rgba(120, 96, 52, 0.4);
+  padding-top: 1.2cqw;
+}
+
+.gb-sig p b {
+  color: #2a241a;
+}
+
+.gb-foot-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 3.4cqw;
+}
+
+/* the wax seal */
+.gb-seal {
+  position: relative;
+  width: 13cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 30%, #b4552f, #7d2f18 68%, #5f2110);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+}
+
+.gb-seal i {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 226, 190, 0.55);
+}
+
+.gb-seal em {
+  font-family: var(--f-s);
+  font-style: italic;
+  font-size: 4cqw;
+  color: #ffe4c4;
+}
+
+.gb-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  text-align: right;
+  font-size: 1.8cqw;
+  letter-spacing: 0.14em;
+  color: #6d5f42;
+}
+
+.gb-dates b {
+  color: #2a241a;
+}
+
+.gb-serial {
+  color: #8a7442;
+}
+
+/* ---------- THE COVER — leather hardcover ---------- */
+.gb-cover {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  cursor: pointer;
+  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gb-cover-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px 8px 8px 12px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.gb-cover-front {
+  background:
+    radial-gradient(130% 100% at 78% -10%, rgba(255, 226, 170, 0.09), transparent 55%),
+    linear-gradient(155deg, #2e2620, #191410 75%);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 235, 190, 0.09),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  border: 1px solid #0d0a07;
+  color: #e9ddc0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8cqw 6cqw;
+}
+
+/* the binding — stitched leather spine cap on the left edge */
+.gb-spine-cap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7cqw;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.12));
+  border-right: 1px dashed rgba(233, 221, 192, 0.28);
+}
+
+/* gold frame */
+.gb-cover-frame {
+  position: absolute;
+  inset: 5cqw;
+  border: 1px solid rgba(214, 178, 110, 0.55);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+.gb-cover-frame::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(214, 178, 110, 0.25);
+  border-radius: 4px;
+}
+
+/* the gold shimmer sweeping the leather */
+.gb-cover-shimmer {
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
+    rgba(255, 226, 170, 0.13) 50%,
+    transparent 60%
+  );
+  animation: gbShimmer 6.5s var(--ease) infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes gbShimmer {
+  0% { transform: translateX(-45%); }
+  55%, 100% { transform: translateX(45%); }
+}
+
+.gb-cover-kicker {
+  font-size: 1.9cqw;
+  letter-spacing: 0.3em;
+  color: #b39a63;
+}
+
+.gb-cover-title {
+  margin-top: 3cqw;
+  font-family: var(--f-d);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 8.4cqw;
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: #efe3c2;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 0 26px rgba(214, 178, 110, 0.25);
+}
+
+.gb-cover-title .serif {
+  display: block;
+  font-family: var(--f-s);
+  font-weight: 400;
+  text-transform: none;
+  font-style: italic;
+  font-size: 0.94em;
+  color: #d6b26e;
+}
+
+.gb-cover-org {
+  margin-top: 3.4cqw;
+  font-family: var(--f-b);
+  font-weight: 600;
+  font-size: 3.2cqw;
+  letter-spacing: 0.05em;
+  color: #e4d7b4;
+}
+
+.gb-cover-course {
+  margin-top: 1.2cqw;
+  font-size: 2.3cqw;
+  letter-spacing: 0.05em;
+  color: #9d8d68;
+  max-width: 80%;
+  line-height: 1.5;
+}
+
+.gb-cover-crest {
+  margin-top: 4cqw;
+  width: 12cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(214, 178, 110, 0.65);
+  box-shadow: inset 0 0 14px rgba(214, 178, 110, 0.22), 0 0 18px rgba(214, 178, 110, 0.15);
+}
+
+.gb-cover-crest i {
+  font-family: var(--f-s);
+  font-style: italic;
+  font-size: 5.4cqw;
+  color: #d6b26e;
+}
+
+.gb-cover-hint {
+  margin-top: 3.6cqw;
+  font-size: 1.8cqw;
+  letter-spacing: 0.3em;
+  color: #8f7b4e;
+  animation: gbBlink 2.4s ease infinite;
+}
+
+@keyframes gbBlink {
+  50% { opacity: 0.45; }
+}
+
+/* the endpaper — inside of the cover */
+.gb-cover-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(214, 178, 110, 0.12), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(120, 96, 52, 0.06) 0 6px, transparent 6px 12px),
+    linear-gradient(150deg, #efe6cf, #e4d8bb);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(120, 96, 52, 0.22);
+  display: grid;
+  place-items: center;
+}
+
+.gb-endpaper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqw;
+  color: #574a2e;
+  text-align: center;
+  padding: 6cqw;
+}
+
+.gb-ep-crest {
+  width: 13cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(120, 96, 52, 0.5);
+}
+
+.gb-ep-crest i {
+  font-family: var(--f-s);
+  font-style: italic;
+  font-size: 5.2cqw;
+  color: #7c6a3c;
+}
+
+.gb-endpaper .mono {
+  font-size: 1.8cqw;
+  letter-spacing: 0.26em;
+  color: #8a7442;
+}
+
+.gb-ep-name {
+  font-family: var(--f-s);
+  font-size: 5cqw;
+  color: #2a241a;
+}
+
+.gb-ep-sub {
+  font-size: 1.8cqw;
+  letter-spacing: 0.2em;
+  color: #8a7442;
+}
+
+.gb-barcode {
+  margin-top: 1.6cqw;
+  width: 30cqw;
+  height: 4cqw;
+  background: repeating-linear-gradient(90deg, #2a241a 0 2px, transparent 2px 5px, #2a241a 5px 6px, transparent 6px 10px);
+  opacity: 0.75;
+}
+
+.gb-hint {
+  margin-top: clamp(20px, 3.4vh, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+}
+
+.gb-hint i {
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* ---------------- CERTS responsive ---------------- */
+@media (max-width: 899px) {
+  .gb-book {
+    --bw: min(80vw, 380px);
+  }
+
+  /* the reading angle keeps the certificate centered & big */
+  .gb-desk {
+    min-height: 0;
+    padding: 40px 8px 72px;
+  }
+
+  .gb-desk-surface {
+    left: 0;
+    right: 0;
+  }
+
+  /* slightly larger type relative to the smaller page */
+  .gb-kicker { font-size: 2.6cqw; }
+  .gb-course { font-size: 6.8cqw; }
+  .gb-domains { font-size: 3.1cqw; }
+
+  .gb-shelf {
+    gap: 8px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 14px;
+    scrollbar-width: none;
+  }
+
+  .gb-shelf::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gb-spine {
+    flex: 0 0 auto;
+    width: 58px;
+    height: 156px;
+  }
+
+  .gb-shelf-board {
+    margin: 0;
+  }
+
+  .gb-motes {
+    display: none;
+  }
+}
+
+/* light theme — the cloth volumes sit brighter so the gold
+   tooling stays crisp against a light page */
+[data-theme="light"] .gb-spine.sp-a { background: linear-gradient(115deg, #584735, #332a1e 70%); }
+[data-theme="light"] .gb-spine.sp-b { background: linear-gradient(115deg, #5e4149, #372229 70%); }
+[data-theme="light"] .gb-spine.sp-c { background: linear-gradient(115deg, #43564c, #26332c 70%); }
+[data-theme="light"] .gb-spine.sp-d { background: linear-gradient(115deg, #5c523a, #332d1c 70%); }
+
+[data-theme="light"] .gb-spine {
+  color: #f7eed6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] .gb-spine-txt i,
+[data-theme="light"] .gb-spine-no {
+  color: #d9c28a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="light"] .gb-cover-front {
+  background:
+    radial-gradient(130% 100% at 78% -10%, rgba(255, 226, 170, 0.14), transparent 55%),
+    linear-gradient(155deg, #4a3d31, #2a211a 75%);
+}
+
+[data-theme="light"] .gb-cover-title {
+  color: #f6ecc9;
+}
+
+[data-theme="light"] .gb-desk-surface {
+  background:
+    radial-gradient(60% 100% at 50% 0%, rgba(var(--accent-rgb), 0.12), transparent 70%),
+    linear-gradient(#cfd8ec, #b9c5e2);
+  border-top-color: rgba(19, 26, 44, 0.18);
+}
+
+[data-theme="light"] .gb-shelf-board {
+  background: linear-gradient(#8a7355, #5c4a32);
+  box-shadow: 0 16px 34px rgba(17, 16, 14, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* ============================================================
+   CONTACT v5 — THE BEACON ARRAY
+============================================================ */
+#contact {
+  position: relative;
+  overflow: hidden;
+}
+
+.bc-glow {
+  position: absolute;
+  width: min(50vw, 620px);
+  aspect-ratio: 1.5;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.bc-glow.g1 {
+  top: -10%;
+  right: -8%;
+  background: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.14), transparent 70%);
+}
+
+.bc-glow.g2 {
+  bottom: -14%;
+  left: -10%;
+  background: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.1), transparent 70%);
+}
+
+.bc-wrap {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.bc-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+}
+
+.bc-kicker i {
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
+}
+
+.bc-title {
+  margin: clamp(18px, 3.4vh, 32px) 0 0;
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(46px, 8.4vw, 110px);
+  line-height: 0.98;
+  color: var(--ink);
+  perspective: 900px;
+}
+
+.bc-title .mask { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.bc-title .mask > span { display: inline-block; will-change: transform; }
+
+.bc-title em.serif {
+  font-family: var(--f-s);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.bc-sub {
+  max-width: 520px;
+  margin: 18px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- THE ARRAY — an arc of beacon cards ---------- */
+.bc-array {
+  position: relative;
+  width: 100%;
+  margin: clamp(36px, 6vh, 64px) 0 0;
+  padding: 26px 0 34px;
+  perspective: 1500px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(10px, 1.5vw, 22px);
+}
+
+/* the horizon the beacons stand on */
+.bc-horizon {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 6px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-2) 18%, var(--line-2) 82%, transparent);
+}
+
+.bc-horizon::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -5px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--accent-rgb), 0.16), transparent 72%);
+  filter: blur(6px);
+}
+
+/* each bay rotates the card into the arc — outer bays tilt more,
+   sit deeper and a touch lower, so the curve reads at a glance */
+.bc-bay {
+  transform: rotateY(calc(var(--arc) * 14deg)) translateZ(calc(var(--arc) * var(--arc) * -28px))
+    translateY(calc(var(--arc) * var(--arc) * 9px));
+  transform-style: preserve-3d;
+}
+
+/* the beacon card */
+.bc-card {
+  position: relative;
+  width: clamp(148px, 13.4vw, 196px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 14px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(165deg, var(--bg-2), var(--bg-3));
+  text-decoration: none;
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(var(--ink-rgb), 0.05);
+  transition: transform 0.4s var(--ease), border-color 0.4s, box-shadow 0.4s;
+  will-change: transform;
+}
+
+[data-theme="light"] .bc-card {
+  box-shadow: 0 18px 36px rgba(17, 16, 14, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.bc-card:hover {
+  transform: translateY(-14px) translateZ(30px);
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 34px 60px rgba(0, 0, 0, 0.44), 0 0 32px rgba(var(--accent-rgb), 0.18),
+    inset 0 1px 0 rgba(var(--ink-rgb), 0.07);
+}
+
+/* the pulsing beacon on top */
+.bc-lamp {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  translate: -50% 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  display: grid;
+  place-items: center;
+}
+
+.bc-lamp i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: bcPulse 2.2s ease infinite;
+}
+
+@keyframes bcPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.75; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+/* the light cone that ignites on hover */
+.bc-beam {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  width: 120px;
+  height: 130px;
+  background: linear-gradient(to top, rgba(var(--accent-rgb), 0.34), transparent 78%);
+  clip-path: polygon(50% 100%, 8% 0, 92% 0);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transform-origin: bottom center;
+  transition: opacity 0.45s, transform 0.45s var(--ease);
+  pointer-events: none;
+}
+
+.bc-card:hover .bc-beam {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.bc-card-ic {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: rgba(var(--ink-rgb), 0.04);
+  color: var(--accent);
+  transition: border-color 0.35s, box-shadow 0.35s;
+}
+
+.bc-card:hover .bc-card-ic {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.22);
+}
+
+.bc-card-ic svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bc-card-label {
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  color: var(--ink);
+}
+
+.bc-card-val {
+  font-size: 11px;
+  color: var(--ink-3);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bc-card-cta {
+  margin-top: 4px;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.35s, transform 0.35s var(--ease);
+}
+
+.bc-card:hover .bc-card-cta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* the core console glowing behind the arc */
+.bc-core {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.bc-core-inner {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(circle, rgba(var(--accent-rgb), 0.13), transparent 70%),
+    linear-gradient(160deg, var(--bg-2), var(--bg-3));
+  box-shadow: 0 0 48px rgba(var(--accent-rgb), 0.22);
+}
+
+.bc-core-inner b {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: 34px;
+  color: var(--ink);
+}
+
+.bc-core-inner b em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.bc-core-pulse {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  animation: bcPing 2.8s var(--ease) infinite;
+}
+
+@keyframes bcPing {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+.bc-core-cap {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* CTAs */
+.bc-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: clamp(22px, 4vh, 38px) 0 0;
+}
+
+/* meta strip */
+.bc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin: clamp(22px, 4vh, 38px) 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+}
+
+/* ---------- CONTACT responsive ---------- */
+@media (max-width: 899px) {
+  .bc-array {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    perspective: none;
+    padding: 8px 0 12px;
+  }
+
+  .bc-horizon,
+  .bc-core {
+    display: none;
+  }
+
+  .bc-bay {
+    transform: none;
+  }
+
+  /* the beacon card becomes a signal row */
+  .bc-card {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+
+  .bc-card:hover {
+    transform: none;
+  }
+
+  .bc-lamp {
+    position: static;
+    translate: none;
+    order: -1;
+    flex: none;
+  }
+
+  .bc-beam {
+    display: none;
+  }
+
+  .bc-card-ic {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+
+  .bc-card-label {
+    font-size: 8.5px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+
+  .bc-card-val {
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .bc-card-cta {
+    margin: 0 0 0 auto;
+    opacity: 1;
+    transform: none;
+  }
+
+  .bc-card > * {
+    min-width: 0;
+  }
+
+  .bc-ctas { width: 100%; }
+  .bc-ctas .btn { width: 100%; justify-content: center; }
+}
+
+/* ============================================================
+   DINO RUN — the arcade (DinoGame.jsx)
+
+   Pure Chrome-offline-game presentation: a paper-white strip
+   across the FULL viewport width (edge to edge, no frame, no
+   radius), ink-grey HUD and light overlays. Black & white only.
+============================================================ */
+#arcade {
+  position: relative;
+  padding: 0;
+  scroll-margin-top: 70px;
+}
+
+.gg-head {
+  max-width: 1480px;
+  margin: 0 auto clamp(24px, 4vh, 44px);
+  padding: 0 var(--pad);
+}
+
+.gg-title {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(28px, 4.2vw, 52px);
+  line-height: 1.06;
+  color: var(--ink);
+  margin: 18px 0 0;
+}
+
+.gg-title em.serif {
+  font-family: var(--f-s);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.gg-sub {
+  max-width: 640px;
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.gg-sub b { color: var(--accent); font-weight: 600; }
+
+/* the frame is FULL-BLEED — 100vw, exactly like the Chrome game */
+.gg-frame {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.gg-canvas {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #f7f7f7;
+}
+
+[data-theme="light"] .gg-canvas {
+  box-shadow: 0 20px 44px -30px rgba(30, 40, 70, 0.35);
+}
+
+/* HUD — ink on paper, Chrome-style top-right */
+.gg-hud {
+  position: absolute;
+  top: 12px;
+  right: 18px;
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: #535353;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+
+.gg-hi { opacity: 0.6; }
+.gg-score { font-weight: 700; }
+
+/* overlays — NO wash over the scene (the dino stays crisp);
+   the message sits in a hard-edged paper panel, Chrome style */
+.gg-over,
+.gg-start {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+  color: #535353;
+}
+
+.gg-over.show,
+.gg-start.show { opacity: 1; }
+
+.gg-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 30px 15px;
+  background: #f7f7f7;
+  border: 2px solid #535353;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 rgba(83, 83, 83, 0.26);
+}
+
+.gg-over-t {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 30px);
+  letter-spacing: 0.34em;
+  font-weight: 700;
+  color: #535353;
+}
+
+.gg-over-s {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  opacity: 0.85;
+}
+
+.gg-over-s b { color: #2e2e2e; }
+
+.gg-over-h,
+.gg-start-h {
+  margin: 8px 0 0;
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  opacity: 0.75;
+  color: #535353;
+  animation: gg-blink 1.6s steps(1) infinite;
+}
+
+@keyframes gg-blink { 50% { opacity: 0.32; } }
+
+.gg-start-t {
+  margin: 0;
+  font-family: var(--f-d);
+  font-size: clamp(20px, 3.4vw, 32px);
+  letter-spacing: 0.28em;
+  font-weight: 700;
+  color: #535353;
+}
+
+.gg-foot {
+  max-width: 1480px;
+  margin: 16px auto 0;
+  padding: 0 var(--pad);
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+}
+
+/* game responsive */
+@media (max-width: 899px) {
+  .gg-hud { font-size: 12px; gap: 12px; top: 10px; right: 14px; }
+  .gg-over-h, .gg-start-h { font-size: 9px; }
+  .gg-canvas { box-shadow: none; }
+  #arcade { padding-top: 0; }
+  .gg-panel { padding: 14px 20px 12px; gap: 7px; }
+  .gg-over-t { font-size: 16px; letter-spacing: 0.26em; }
+  .gg-start-t { font-size: 20px; }
+  /* the panel shifts right so it never covers the dino on the left */
+  .gg-over, .gg-start { justify-content: flex-end; padding-right: 9%; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gb-cover-shimmer,
+  .gb-cover-hint,
+  .gb-motes i,
+  .gb-seal i,
+  .bc-lamp i,
+  .bc-core-pulse,
+  .gg-over-h,
+  .gg-start-h {
+    animation: none !important;
+  }
+
+  .gb-desk.is-in .gb-page::after {
+    transition: none;
+  }
+}

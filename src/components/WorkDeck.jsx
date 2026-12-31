@@ -13,28 +13,17 @@ const SUITS = ["\u2660\uFE0E", "\u2665\uFE0E", "\u2666\uFE0E", "\u2663\uFE0E"];
    inside WorkDeck, every re-render would create a new component type,
    remount all panels and wipe the GSAP inline styles (deck tops, .rv). */
 function Panel({ cls, num, label, children }) {
-  const i = num - 1;
-  const suit = SUITS[i % 4];
-  const red = i % 4 === 1 || i % 4 === 2;
-  const rank = i === 0 ? "A" : String(i + 1);
   return (
     <article className={"panel " + cls}>
+      <span className="p-ghost" aria-hidden="true">
+        {String(num ?? "").padStart(2, "0")}
+      </span>
       <div className="p-fit">
-        <div className="p-head">
-          <span className="p-num">{String(num).padStart(2, "0")}</span>
-          <span className="p-label">{label}</span>
-          <span className="p-rule"></span>
-        </div>
+        <span className="p-chip mono" aria-hidden="true">
+          {label}
+        </span>
         {children}
       </div>
-      <span className={"pc-corner pc-tl" + (red ? " pc-red" : "")} aria-hidden="true">
-        <b>{rank}</b>
-        <i>{suit}</i>
-      </span>
-      <span className={"pc-corner pc-br" + (red ? " pc-red" : "")} aria-hidden="true">
-        <b>{rank}</b>
-        <i>{suit}</i>
-      </span>
       <span className="pc-shade" aria-hidden="true"></span>
     </article>
   );
@@ -50,6 +39,10 @@ export default function WorkDeck() {
 
   useLayoutEffect(() => {
     const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* ONE deck choreography for every screen — the ACE stack:
+       cards stick and deal one behind another, each scaled to fit
+       the viewport. The old phone-only vertical flow is gone; the
+       replay engine below drives desktop AND mobile alike. */
     const deck = deckRef.current;
     const cards = gsap.utils.toArray(".panel", deck);
     const total = cards.length;
@@ -64,37 +57,26 @@ export default function WorkDeck() {
     const fitWraps = cards.map((c) => c.querySelector(".p-fit"));
     const shades = cards.map((c) => c.querySelector(".pc-shade"));
 
-    /* sticky geometry — ported 1:1 (mobile tall scroll + laptop fit-scale) */
+    /* sticky geometry — cards stack with a stagger, each scaled to
+       fit the remaining viewport (laptop + phone, same machine) */
     function tune() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const mobile = vw < 900;
-      const base = mobile ? 72 : 84;
-      const stagger = mobile ? 7 : vh < 820 ? 10 : 13;
+      const phone = vw < 900;
+      const base = phone ? 68 : 84;
+      const stagger = phone ? 7 : vh < 820 ? 10 : 13;
+      const pad = phone ? 10 : 14;
       cards.forEach((c, i) => {
         const w = fitWraps[i];
-        if (!mobile) {
-          c.style.height = "";
-          c.style.minHeight = "";
-          w.style.transform = "";
-        }
+        c.style.height = "";
+        c.style.minHeight = "";
+        w.style.transform = "";
         const h = c.offsetHeight;
-        const fit = Math.round(vh - h - 12);
-        if (mobile) {
-          if (h > vh - 26 || fit < base) {
-            c.classList.add("is-tall");
-            c.style.top = "";
-          } else {
-            c.classList.remove("is-tall");
-            c.style.top = Math.min(base + i * stagger, fit) + "px";
-          }
-          return;
-        }
         const staggerTop = base + i * stagger;
-        const fitTop = Math.round(vh - h - 12);
+        const fitTop = Math.round(vh - h - (phone ? 6 : 12));
         let topPx = Math.min(staggerTop, Math.max(base, fitTop));
-        if (h > vh - topPx - 14 && h > 0) topPx = staggerTop;
-        const maxH = vh - topPx - 14;
+        if (h > vh - topPx - pad && h > 0) topPx = staggerTop;
+        const maxH = vh - topPx - pad;
         if (h > maxH && h > 0) {
           const cs = getComputedStyle(c);
           const chrome =
@@ -104,7 +86,8 @@ export default function WorkDeck() {
             parseFloat(cs.borderBottomWidth);
           const inner = h - chrome;
           const z = inner > 0 ? (maxH - chrome) / inner : 1;
-          if (z < 0.56 || maxH - chrome <= 0) {
+          const floor = phone ? 0.46 : 0.56;
+          if (z < floor || maxH - chrome <= 0) {
             c.classList.add("is-tall");
             c.style.top = "";
             return;
@@ -122,7 +105,8 @@ export default function WorkDeck() {
       });
     }
 
-    /* recede — a card shrinks back as the next one lands on it */
+    /* recede — a card shrinks back as the next one lands on it
+       (every screen: the deck feel is identical on phones) */
     if (!REDUCED) {
       cards.forEach((card, i) => {
         if (i === total - 1) return;
@@ -151,14 +135,18 @@ export default function WorkDeck() {
       const len = p.getTotalLength();
       gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
     });
-    if (sLine && sProj) {
-      stockLen = sLine.getTotalLength();
-      projLen = sProj.getTotalLength();
-      gsap.set(sLine, { strokeDasharray: stockLen, strokeDashoffset: stockLen });
-      gsap.set(sProj, { strokeDasharray: projLen, strokeDashoffset: projLen, opacity: 0 });
+    try {
+      if (sLine && sProj) {
+        stockLen = sLine.getTotalLength();
+        projLen = sProj.getTotalLength();
+        gsap.set(sLine, { strokeDasharray: stockLen, strokeDashoffset: stockLen });
+        gsap.set(sProj, { strokeDasharray: projLen, strokeDashoffset: projLen, opacity: 0 });
+      }
+    } catch (err) {
+      /* SVG not measurable yet — panel reveals still work */
     }
     if (!REDUCED) {
-      gsap.set(deck.querySelectorAll(".rv"), { y: 26, opacity: 0 });
+      gsap.set(deck.querySelectorAll(".rv"), { y: 26, opacity: 0, rotationX: -14, transformPerspective: 800 });
     }
 
     function resetPanel(panel) {
@@ -167,7 +155,7 @@ export default function WorkDeck() {
       if (killable.length) gsap.killTweensOf(killable);
       gsap.killTweensOf([panel.querySelector("#trainDot"), panel.querySelector("#railProg"), panel.querySelector("#stockLine"), panel.querySelector("#stockProj"), panel.querySelector("#wfFill")].filter(Boolean));
       const rvs = panel.querySelectorAll(".rv");
-      if (rvs.length) gsap.set(rvs, { y: 26, opacity: 0 });
+      if (rvs.length) gsap.set(rvs, { y: 26, opacity: 0, rotationX: -14, transformPerspective: 800 });
 
       if (panel.classList.contains("p-arch")) {
         panel.querySelectorAll(".arch .edge:not(.flow)").forEach((p) =>
@@ -199,14 +187,19 @@ export default function WorkDeck() {
       if (!REDUCED) {
         const reveals = panel.querySelectorAll(".rv");
         if (reveals.length)
-          gsap.to(reveals, {
-            y: 0,
-            opacity: 1,
-            stagger: 0.06,
-            duration: 0.65,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
+          gsap.fromTo(
+            reveals,
+            { y: 26, opacity: 0, rotationX: -14, transformPerspective: 800 },
+            {
+              y: 0,
+              opacity: 1,
+              rotationX: 0,
+              stagger: 0.06,
+              duration: 0.7,
+              ease: "power3.out",
+              overwrite: "auto",
+            },
+          );
       }
 
       if (panel.classList.contains("p-arch") && archEdges.length) {
@@ -300,6 +293,36 @@ export default function WorkDeck() {
     }
 
     /* ---------- front-card tracking + meter (with replay) ---------- */
+    /* instantly finish a panel's reveal — used for cards that a fast
+       scroll JUMPED OVER (they peek out from the pile fully dealt,
+       never an empty shell) */
+    function finalizePanel(panel) {
+      gsap.killTweensOf(panel.querySelectorAll(".rv, .mock-chart i, .wf-fill, .station, .sp-pt"));
+      gsap.set(panel.querySelectorAll(".rv"), { y: 0, opacity: 1, rotationX: 0 });
+      if (panel.classList.contains("p-arch")) {
+        panel.querySelectorAll(".arch .edge:not(.flow)").forEach((p) => gsap.set(p, { strokeDashoffset: 0 }));
+      }
+      if (panel.classList.contains("p-result")) {
+        gsap.set(panel.querySelectorAll(".mock-chart i"), { scaleY: 1, transformOrigin: "bottom" });
+      }
+      if (panel.classList.contains("p-workflow")) {
+        if (wfFill) gsap.set(wfFill, { scaleY: 1 });
+        panel.querySelectorAll(".wf li").forEach((li) => li.classList.add("is-on"));
+      }
+      if (panel.classList.contains("p-railway")) {
+        const d = panel.querySelector("#trainDot");
+        const pr = panel.querySelector("#railProg");
+        if (d) gsap.set(d, { left: "100%" });
+        if (pr) gsap.set(pr, { scaleX: 1 });
+        panel.querySelectorAll(".station").forEach((st) => st.classList.add("past"));
+      }
+      if (panel.classList.contains("p-stock") && sLine && sProj) {
+        gsap.set(sLine, { strokeDashoffset: 0 });
+        gsap.set(sProj, { strokeDashoffset: 0, opacity: 1 });
+        gsap.set(panel.querySelectorAll(".sp-pt"), { scale: 1 });
+      }
+    }
+
     let active = -1;
     let liveT = null;
     function pulse() {
@@ -328,11 +351,16 @@ export default function WorkDeck() {
       cards.forEach((c, i) => c.classList.toggle("is-active", i === front));
       if (idxEl) idxEl.textContent = String(front + 1).padStart(2, "0");
       if (fillEl) gsap.set(fillEl, { scaleX: total > 1 ? front / (total - 1) : 0 });
-      /* replay engine: bury everything below the new front, then
-         re-deal the arriving card from scratch */
+      /* replay engine — resets the cards still in the pile, performs
+         the front card, and instantly finishes any card a fast fling
+         or anchor jump skipped (never an empty shell mid-deck) */
       for (let i = front + 1; i < total; i++) resetPanel(cards[i]);
       resetPanel(cards[front]);
       playPanel(cards[front]);
+      for (let i = 0; i < front; i++) {
+        const first = cards[i].querySelector(".rv");
+        if (first && +getComputedStyle(first).opacity < 0.5) finalizePanel(cards[i]);
+      }
     }
 
     let ticking = false;

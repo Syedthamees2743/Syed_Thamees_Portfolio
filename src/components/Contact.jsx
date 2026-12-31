@@ -1,59 +1,106 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PROFILE } from "../data.js";
 import { scrollToTop } from "../lib/scroll.js";
+import { isMobile, scrambleCycle } from "../lib/device.js";
 import { reveal, revealEach } from "../lib/reveal.js";
 import finaleImg from "../assets/images/finale.png";
+import DinoGame from "./DinoGame.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* deterministic 7x7 QR-ish pattern for the card back */
-const QR = [
-  1, 0, 1, 1, 0, 1, 0,
-  0, 1, 1, 0, 1, 0, 1,
-  1, 1, 0, 1, 0, 1, 1,
-  0, 1, 0, 0, 1, 1, 0,
-  1, 0, 1, 1, 0, 0, 1,
-  0, 1, 0, 1, 1, 1, 0,
-  1, 1, 0, 0, 1, 0, 1,
+/* the five channels that light the beacon array */
+const CHANNELS = [
+  {
+    id: "email",
+    label: "EMAIL",
+    value: "thameessyed2743@gmail.com",
+    href: "mailto:thameessyed2743@gmail.com",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+        <path d="M4 7.5l8 6 8-6" />
+      </svg>
+    ),
+  },
+  {
+    id: "linkedin",
+    label: "LINKEDIN",
+    value: "/in/syedthamees2743",
+    href: PROFILE.linkedin,
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M7.5 10.5V17M7.5 7.6v.1M11.5 17v-4.2c0-1.4.9-2.3 2.2-2.3s2.3.9 2.3 2.4V17" />
+      </svg>
+    ),
+  },
+  {
+    id: "github",
+    label: "GITHUB",
+    value: "/Syedthamees2743",
+    href: PROFILE.github,
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+      </svg>
+    ),
+  },
+  {
+    id: "phone",
+    label: "PHONE",
+    value: "+91 70929 60618",
+    href: PROFILE.phoneHref,
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+      </svg>
+    ),
+  },
+  {
+    id: "web",
+    label: "WEBSITE",
+    value: "syedthamees.netlify.app",
+    href: PROFILE.website,
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z" />
+      </svg>
+    ),
+  },
+];
+
+const KICKER_PHRASES = [
+  "TRANSMISSION 06 — CHANNEL OPEN",
+  "RESPONSE TIME — UNDER 24H",
+  "SIGNAL SOURCE — KOCHI · IN",
 ];
 
 /* ============================================================
-   CONTACT — THE SIGNAL DESK (new template).
-   The identity loop closes: the site opens with the ID card
-   and signs off with the CALLING CARD.
+   CONTACT v5 — "THE BEACON ARRAY".
 
-   · editorial ask + three full-width channel rows that flood
-     with ember on hover (email · linkedin · phone)
-   · a floating 3D business card that tilts toward the cursor,
-     breathes forever and flips on tap — the back is a
-     scan-to-connect plate
-   · the pinned finale (portrait curtain + thank-you) closes
-     the site exactly as before, now in the ember palette
+   · LAPTOP — five channel beacons arranged in a real 3D arc
+     (like a curved console facing you). Every beacon carries
+     a pulsing light, a cone beam that ignites on hover, and
+     the card lifts out of the arc in perspective. One big
+     mail CTA fires from the centre console.
+
+   · MOBILE — the same beacons as full-width signal cards,
+     each tilting in 3D on its own scroll trigger with its
+     light pulsing — thumb-sized, zero ambiguity.
+
+   The pinned portrait finale closes the site as before.
 ============================================================ */
 export default function Contact() {
   const secRef = useRef(null);
   const finRef = useRef(null);
-  const cardRef = useRef(null);
-  const sceneRef = useRef(null);
-
-  const [flipped, setFlipped] = useState(false);
-
-  const flipTo = (v) => {
-    setFlipped(v);
-    const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (REDUCED || !sceneRef.current) return;
-    gsap.to(sceneRef.current, {
-      rotationY: v ? 180 : 0,
-      duration: 0.85,
-      ease: "power3.inOut",
-    });
-  };
+  const kickRef = useRef(null);
+  const MOBILE = useMemo(() => isMobile(), []);
 
   useLayoutEffect(() => {
     const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const FINE = window.matchMedia("(pointer: fine)").matches;
 
     const ctx = gsap.context(() => {
       reveal(document, [
@@ -63,70 +110,51 @@ export default function Contact() {
           to: { y: 0, opacity: 1, duration: 0.7, stagger: 0.07 },
         },
         {
-          sel: ".cx-title .mask > span",
+          sel: ".bc-title .mask > span",
           from: { yPercent: 118, rotationX: -56, transformPerspective: 900 },
-          to: {
-            yPercent: 0,
-            rotationX: 0,
-            duration: 1.1,
-            stagger: 0.13,
-            ease: "power4.out",
-          },
+          to: { yPercent: 0, rotationX: 0, duration: 1.1, stagger: 0.13, ease: "power4.out" },
           trigger: "#contact",
           start: "top 74%",
         },
         {
-          sel: ".cx-status",
-          from: { y: 14, opacity: 0 },
-          to: { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" },
-        },
-        {
-          sel: ".cx-sub",
+          sel: ".bc-sub",
           from: { y: 22, opacity: 0 },
           to: { y: 0, opacity: 1, duration: 0.75, ease: "power3.out" },
         },
         {
-          sel: ".cx-card-wrap",
-          from: { y: 80, opacity: 0, rotationZ: -6, scale: 0.94 },
-          to: {
-            y: 0,
-            opacity: 1,
-            rotationZ: 0,
-            scale: 1,
-            duration: 1.05,
-            ease: "power3.out",
-            clearProps: "transform",
-          },
+          sel: ".bc-array",
+          from: { y: 70, opacity: 0, scale: 0.94, rotationX: -14, transformPerspective: 1100 },
+          to: { y: 0, opacity: 1, scale: 1, rotationX: 0, duration: 1.05, ease: "power3.out" },
           trigger: "#contact",
-          start: "top 68%",
+          start: "top 60%",
+        },
+        {
+          sel: ".bc-ctas .btn",
+          from: { y: 26, opacity: 0, scale: 0.95 },
+          to: { y: 0, opacity: 1, scale: 1, duration: 0.6, stagger: 0.08, ease: "back.out(1.7)" },
+          trigger: ".bc-ctas",
+          start: "top 92%",
         },
       ]);
 
-      /* channel rows slide in one by one */
       revealEach(document, [
         {
-          sel: ".cx-row",
-          from: { x: -46, opacity: 0 },
-          to: { x: 0, opacity: 1, duration: 0.7, ease: "power4.out", clearProps: "transform" },
+          sel: ".bc-card",
+          from: { y: 54, opacity: 0, rotationX: -22, transformPerspective: 900 },
+          to: { y: 0, opacity: 1, rotationX: 0, duration: 0.7, ease: "power4.out", clearProps: "transform" },
           start: "top 94%",
         },
         {
-          sel: ".cx-meta > span",
-          from: { y: 18, opacity: 0 },
+          sel: ".bc-meta > span",
+          from: { y: 16, opacity: 0 },
           to: { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", clearProps: "transform" },
           start: "top 96%",
-        },
-        {
-          sel: ".cx-card-hint",
-          from: { opacity: 0 },
-          to: { opacity: 1, duration: 0.6 },
-          start: "top 98%",
         },
       ]);
 
       if (!REDUCED) {
         /* headline parallax */
-        const title = document.querySelector(".cx-title");
+        const title = document.querySelector(".bc-title");
         if (title) {
           gsap.fromTo(
             title,
@@ -134,27 +162,21 @@ export default function Contact() {
             {
               y: -30,
               ease: "none",
-              scrollTrigger: {
-                trigger: "#contact",
-                start: "top 85%",
-                end: "bottom 45%",
-                scrub: 0.6,
-              },
+              scrollTrigger: { trigger: "#contact", start: "top 85%", end: "bottom 45%", scrub: 0.6 },
             },
           );
         }
 
-        /* the calling card breathes forever */
-        gsap.to(".cx-card-wrap .cx-breathe", {
-          y: 8,
-          rotationZ: 1,
-          duration: 3.6,
+        /* the centre console breathes */
+        gsap.to(".bc-core-inner", {
+          y: 6,
+          duration: 3.4,
           yoyo: true,
           repeat: -1,
           ease: "sine.inOut",
         });
 
-        /* finale — scrubbed cinematic close (scroll-linked by nature) */
+        /* finale — scrubbed cinematic close (unchanged, proven) */
         gsap
           .timeline({
             scrollTrigger: {
@@ -181,31 +203,17 @@ export default function Contact() {
           .from(".finale-social a", { opacity: 0, y: 14, duration: 0.3, stagger: 0.06 }, 0.58)
           .from(".footer", { opacity: 0, duration: 0.3 }, 0.7);
       }
-
-      /* desktop: the calling card leans toward the cursor */
-      if (FINE && !REDUCED && cardRef.current) {
-        gsap.set(cardRef.current, { transformPerspective: 1300 });
-        const rx = gsap.quickTo(cardRef.current, "rotationX", { duration: 0.7, ease: "power3" });
-        const ry = gsap.quickTo(cardRef.current, "rotationY", { duration: 0.7, ease: "power3" });
-        const zone = secRef.current.querySelector(".cx-cardzone");
-        if (zone) {
-          const onMove = (e) => {
-            const r = cardRef.current.getBoundingClientRect();
-            const nx = (e.clientX - (r.left + r.width / 2)) / r.width;
-            const ny = (e.clientY - (r.top + r.height / 2)) / r.height;
-            ry(nx * 12);
-            rx(ny * -10);
-          };
-          const onLeave = () => {
-            rx(0);
-            ry(0);
-          };
-          zone.addEventListener("pointermove", onMove);
-          zone.addEventListener("pointerleave", onLeave);
-        }
-      }
     });
     return () => ctx.revert();
+  }, []);
+
+  /* the kicker decodes itself */
+  useLayoutEffect(() => {
+    const el = kickRef.current;
+    if (!el) return;
+    const stop = scrambleCycle(el, KICKER_PHRASES, { hold: 3.2, dur: 0.8 });
+    return () => stop && stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toTop = () => {
@@ -220,9 +228,9 @@ export default function Contact() {
   return (
     <>
       <section className="sec" id="contact" ref={secRef}>
-        {/* glow fields behind everything */}
-        <span className="cx-glow g1" aria-hidden="true"></span>
-        <span className="cx-glow g2" aria-hidden="true"></span>
+        {/* aurora fields */}
+        <span className="bc-glow g1" aria-hidden="true" />
+        <span className="bc-glow g2" aria-hidden="true" />
 
         <header className="sec-head">
           <span className="sh-num">06</span>
@@ -230,145 +238,97 @@ export default function Contact() {
           <span className="sh-line"></span>
         </header>
 
-        <div className="cx-grid">
-          <div className="cx-copy">
-            <p className="cx-status mono">
-              <i aria-hidden="true"></i>CHANNEL OPEN — RESPONDS WITHIN 24H
-            </p>
+        <div className="bc-wrap">
+          <p className="bc-kicker mono">
+            <i aria-hidden="true" />
+            <span ref={kickRef}>{KICKER_PHRASES[0]}</span>
+          </p>
 
-            <h2 className="cx-title">
-              <span className="mask">
-                <span>GOT A ROLE</span>
+          <h2 className="bc-title">
+            <span className="mask">
+              <span>GOT A ROLE</span>
+            </span>
+            <span className="mask">
+              <span>
+                IN <em className="serif">mind?</em>
               </span>
-              <span className="mask">
-                <span>
-                  IN <em className="serif">mind?</em>
-                </span>
-              </span>
-            </h2>
+            </span>
+          </h2>
 
-            <p className="cx-sub">
-              An engineering challenge, a product to ship, or a team that needs a Django + React
-              developer? Pick a channel — the signal is strong.
-            </p>
+          <p className="bc-sub">
+            An engineering challenge, a product to ship, or a team that needs a Django + React
+            developer? Light a beacon — the signal is strong.
+          </p>
 
-            <div className="cx-links">
-              <a className="cx-row" href={"mailto:" + PROFILE.email}>
-                <span className="cx-row-l">01 — EMAIL</span>
-                <span className="cx-row-v">{PROFILE.email}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17L17 7M8 7h9v9" />
-                </svg>
-              </a>
-              <a
-                className="cx-row"
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener"
-              >
-                <span className="cx-row-l">02 — LINKEDIN</span>
-                <span className="cx-row-v">/in/syedthamees2743</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17L17 7M8 7h9v9" />
-                </svg>
-              </a>
-              <a className="cx-row" href={PROFILE.phoneHref}>
-                <span className="cx-row-l">03 — PHONE</span>
-                <span className="cx-row-v">{PROFILE.phone}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 17L17 7M8 7h9v9" />
-                </svg>
-              </a>
-            </div>
+          {/* ============================ THE BEACON ARRAY ============================ */}
+          <div className="bc-array" aria-label="Contact channels">
+            {/* the horizon line the beacons stand on */}
+            <span className="bc-horizon" aria-hidden="true" />
 
-            <div className="cx-meta mono">
-              <span>KOCHI · KERALA · INDIA</span>
-              <span>IST — UTC +5:30</span>
-              <span>9.93°N / 76.26°E</span>
+            {CHANNELS.map((c, i) => {
+              const arc = i - (CHANNELS.length - 1) / 2;
+              return (
+                <div
+                  key={c.id}
+                  className="bc-bay"
+                  style={{ "--arc": String(arc) }}
+                >
+                  <a
+                    className="bc-card"
+                    href={c.href}
+                    target={c.id === "email" || c.id === "phone" ? undefined : "_blank"}
+                    rel="noopener"
+                    data-cursor={c.label}
+                  >
+                    <span className="bc-beam" aria-hidden="true" />
+                    <span className="bc-lamp" aria-hidden="true">
+                      <i />
+                    </span>
+                    <span className="bc-card-ic">{c.icon}</span>
+                    <b className="bc-card-label mono">{c.label}</b>
+                    <span className="bc-card-val">{c.value}</span>
+                    <span className="bc-card-cta mono" aria-hidden="true">
+                      OPEN →
+                    </span>
+                  </a>
+                </div>
+              );
+            })}
+
+            {/* the centre console */}
+            <div className="bc-core" aria-hidden="true">
+              <div className="bc-core-inner">
+                <span className="bc-core-pulse" />
+                <b>
+                  S<em>/T</em>
+                </b>
+              </div>
+              <span className="bc-core-cap mono">CORE — OPEN TO WORK</span>
             </div>
           </div>
 
-          {/* ---------- the calling card ---------- */}
-          <div className="cx-cardzone">
-            <div className="cx-card-wrap" ref={cardRef}>
-              <span className="cx-aura" aria-hidden="true"></span>
-              <div className="cx-breathe">
-                <div
-                  className="cx-card"
-                  ref={sceneRef}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={flipped}
-                  aria-label={flipped ? "Business card back — scan to connect. Tap to flip" : "Business card. Tap to flip to scan"}
-                  onClick={() => flipTo(!flipped)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      flipTo(!flipped);
-                    }
-                  }}
-                >
-                  {/* front */}
-                  <div className="cx-face cx-front" aria-hidden={flipped}>
-                    <p className="cx-mark">
-                      S<em>/T</em>
-                    </p>
-                    <span className="cx-mark-rule" aria-hidden="true"></span>
-                    <p className="cx-card-name">Syed Thameesudeen</p>
-                    <p className="cx-card-role">PYTHON DJANGO — FULL STACK DEV</p>
-                    <p className="cx-card-loc">KOCHI · KERALA — IN</p>
-                    <div className="cx-card-foot">
-                      <span>PORTFOLIO — 2026</span>
-                      <span className="cx-card-bars" aria-hidden="true">
-                        <i></i>
-                        <i></i>
-                        <i></i>
-                      </span>
-                    </div>
-                    <span className="cx-shine" aria-hidden="true"></span>
-                  </div>
+          {/* CTAs (shared) */}
+          <div className="bc-ctas">
+            <a className="btn magnetic" href={"mailto:" + PROFILE.email}>
+              <span>Send an Email</span>
+              <svg viewBox="0 0 24 24">
+                <path d="M7 17L17 7M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
 
-                  {/* back — scan to connect */}
-                  <div className="cx-face cx-back" aria-hidden={!flipped}>
-                    <div className="cx-back-body">
-                      <p className="cx-back-head">SCAN TO CONNECT</p>
-                      <span className="cx-qr" aria-hidden="true">
-                        {QR.map((v, i) => (
-                          <i key={i} className={v ? "on" : ""}></i>
-                        ))}
-                      </span>
-                      <div className="cx-back-links">
-                        <span>
-                          <b>MAIL</b>
-                          {PROFILE.email}
-                        </span>
-                        <span>
-                          <b>IN</b>
-                          /in/syedthamees2743
-                        </span>
-                        <span>
-                          <b>TEL</b>
-                          {PROFILE.phone}
-                        </span>
-                      </div>
-                      <p className="cx-back-foot">THANK YOU FOR VISITING</p>
-                    </div>
-                    <span className="cx-shine" aria-hidden="true"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <p className="cx-card-hint" aria-hidden="true">
-              <b>TAP</b> — FLIP THE CARD
-            </p>
+          <div className="bc-meta mono">
+            <span>KOCHI · KERALA · INDIA</span>
+            <span>IST — UTC +5:30</span>
+            <span>9.93°N / 76.26°E</span>
           </div>
         </div>
       </section>
 
       <section id="finale" ref={finRef} aria-label="Closing">
         <div className="finale-stage">
-          <div className="bar bar-top" aria-hidden="true"></div>
-          <div className="bar bar-bottom" aria-hidden="true"></div>
+          <div className="bar bar-top" aria-hidden="true" />
+          <div className="bar bar-bottom" aria-hidden="true" />
           <figure className="finale-portrait">
             <img id="finaleImg" src={finaleImg} width="640" height="800" loading="lazy" alt="" />
           </figure>
@@ -397,6 +357,9 @@ export default function Contact() {
           </footer>
         </div>
       </section>
+
+      {/* the arcade is the final scroll stop */}
+      <DinoGame />
     </>
   );
 }

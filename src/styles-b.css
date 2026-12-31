@@ -1,0 +1,1615 @@
+/* ============================================================
+   STYLES B — ABOUT v7 "THE HOLO DOSSIER"
+              + EXPERIENCE v6 "THE FLIGHT RECORDER"
+
+   Full redesign: every block is a 3D glass panel with light
+   FX — no plain boxes anywhere, laptop or phone.
+============================================================ */
+
+/* ============================================================
+   ABOUT v7 — THE HOLO DOSSIER
+============================================================ */
+.ab {
+  position: relative;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+/* the lighthouse — a slow conic beam rotating behind everything */
+.ab-beam {
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  translate: -50% 0;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(var(--accent-rgb), 0.055) 16deg,
+    transparent 46deg,
+    transparent 180deg,
+    rgba(var(--accent-rgb), 0.04) 196deg,
+    transparent 232deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 32%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, #000 32%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.ab > *:not(.ab-beam) {
+  position: relative;
+  z-index: 1;
+}
+
+/* kicker — decode/scramble line */
+.ab-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  margin-bottom: clamp(14px, 2.4vh, 26px);
+}
+
+.ab-kicker i {
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
+}
+
+/* display headline — 3D line flips */
+.ab-head {
+  font-family: var(--f-d);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(42px, 7.4vw, 118px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(34px, 6vh, 70px);
+}
+
+.ab-head .ln {
+  display: block;
+  overflow: hidden;
+  perspective: 700px;
+}
+
+.ab-head .ln > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.ab-head .serif {
+  text-transform: none;
+  color: var(--accent);
+  font-size: 1.04em;
+}
+
+/* ---------- the spread ---------- */
+.ab-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.82fr) 1.18fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+
+/* ===== LEFT — the holo rail ===== */
+.ab-side {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  position: sticky;
+  top: 96px;
+}
+
+/* the hologram photo plate */
+.ab-photo-frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.42),
+    0 0 40px rgba(var(--accent-rgb), 0.1),
+    inset 0 0 0 1px rgba(var(--ink-rgb), 0.02);
+  transform-style: preserve-3d;
+}
+
+[data-theme="light"] .ab-photo-frame {
+  box-shadow:
+    0 24px 48px rgba(17, 16, 14, 0.14),
+    0 0 34px rgba(var(--accent-rgb), 0.16);
+}
+
+.ab-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  filter: grayscale(1) contrast(1.06);
+  transition: filter 0.7s var(--ease);
+}
+
+.ab-photo.is-color .ab-photo-frame img {
+  filter: grayscale(0) contrast(1.02);
+}
+
+/* the holo shimmer — a skewed light bar sliding forever */
+.ab-photo-holo {
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(var(--accent-rgb), 0.16) 50%,
+    rgba(var(--ink-rgb), 0.1) 54%,
+    transparent 62%
+  );
+  pointer-events: none;
+  animation: abHolo 5.6s var(--ease) infinite;
+  will-change: transform;
+}
+
+@keyframes abHolo {
+  0% { transform: translateX(-46%); }
+  55%, 100% { transform: translateX(46%); }
+}
+
+/* the scanning beam */
+.ab-photo-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(var(--accent-rgb), 0.22) 78%,
+    rgba(var(--accent-rgb), 0.85)
+  );
+  filter: blur(0.4px);
+  animation: abScan 3.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@keyframes abScan {
+  0% { transform: translateY(-120%); }
+  60%, 100% { transform: translateY(560%); }
+}
+
+/* corner brackets — the targeting frame */
+.ab-brackets i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.75));
+}
+
+.ab-brackets .b-tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+.ab-brackets .b-tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+.ab-brackets .b-bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+.ab-brackets .b-br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+
+.ab-readout {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  translate: -50% 0;
+  font-size: 8px;
+  letter-spacing: 0.26em;
+  color: var(--ink);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line-2);
+  padding: 5px 12px;
+  border-radius: 30px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+[data-theme="light"] .ab-readout {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink);
+  border-color: rgba(19, 26, 44, 0.3);
+}
+
+.ab-photo figcaption {
+  margin-top: 12px;
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.ab-photo figcaption em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* the vitals plate */
+.ab-plate {
+  position: relative;
+  border-radius: 18px;
+  padding: 24px 24px 26px;
+  background: linear-gradient(160deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(var(--ink-rgb), 0.05);
+  overflow: hidden;
+}
+
+/* gradient top light */
+.ab-plate::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.85), transparent);
+}
+
+.ab-plate-name {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: 0.01em;
+}
+
+.ab-plate-role {
+  font-size: 8.5px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  margin-top: 5px;
+}
+
+.ab-plate-meta {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+
+.ab-plate-meta li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ab-plate-meta b {
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.ab-plate-meta span {
+  font-size: 10.5px;
+  color: var(--ink);
+}
+
+.ab-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent) !important;
+}
+
+.ab-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: abPulse 1.8s ease infinite;
+}
+
+@keyframes abPulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.7; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* language bars — glowing tubes */
+.ab-langs {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.ab-langs-k {
+  font-size: 8px;
+  letter-spacing: 0.3em;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+
+.ab-lang {
+  margin-bottom: 12px;
+}
+
+.ab-lang:last-child {
+  margin-bottom: 0;
+}
+
+.ab-lang-t {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.ab-lang-t b {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ab-lang-t em {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--ink-3);
+}
+
+.ab-lang-bar {
+  display: block;
+  height: 5px;
+  border-radius: 6px;
+  background: rgba(var(--ink-rgb), 0.07);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ab-lang-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.55), var(--accent));
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.65);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ===== RIGHT — the dossier column ===== */
+.ab-main {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(30px, 4.6vh, 52px);
+  min-width: 0;
+}
+
+/* the lead */
+.ab-lead {
+  font-family: var(--f-b);
+  font-size: clamp(21px, 2.3vw, 31px);
+  line-height: 1.42;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ab-lead mark {
+  background: none;
+  color: var(--ink);
+  position: relative;
+  white-space: nowrap;
+}
+
+.ab-lead mark::after {
+  content: "";
+  position: absolute;
+  left: -0.12em;
+  right: -0.12em;
+  bottom: 0.04em;
+  height: 0.42em;
+  z-index: -1;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.42), rgba(var(--accent-rgb), 0.14));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s var(--ease-cinematic);
+  transition-delay: var(--d, 0s);
+}
+
+.ab-leadwrap.is-in .ab-lead mark::after {
+  transform: scaleX(1);
+}
+
+.ab-bio {
+  margin-top: 18px;
+  max-width: 62ch;
+  color: var(--ink-2);
+  line-height: 1.85;
+  font-size: 14.5px;
+}
+
+.ab-sig {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 8.5px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+}
+
+.ab-sig i {
+  width: 30px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+/* the flip-down stat plates */
+.ab-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.ab-stat {
+  position: relative;
+  padding: 20px 16px 16px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+/* the notch on top — like a flip-board tile */
+.ab-stat-notch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.9), transparent);
+  opacity: 0.55;
+}
+
+.ab-stat::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.ab-stat-n {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1;
+  color: var(--ink);
+}
+
+.ab-stat-n i {
+  font-style: normal;
+  color: var(--accent);
+  font-size: 0.62em;
+  margin-left: 2px;
+}
+
+.ab-stat-l {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--f-m);
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* focus rows — wired like a circuit */
+.ab-sec-k {
+  font-size: 8.5px;
+  letter-spacing: 0.3em;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+.ab-flist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ab-fo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px 1fr 22px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px 13px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: border-color 0.35s, background 0.35s, transform 0.35s var(--ease);
+}
+
+.ab-fo:hover {
+  border-color: var(--line-2);
+  background: rgba(var(--ink-rgb), 0.025);
+  transform: translateX(6px);
+}
+
+.ab-fo-node {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-3);
+  justify-self: center;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+.ab-fo.is-in .ab-fo-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.75);
+}
+
+.ab-fo-line {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transition: width 0.8s var(--ease-cinematic) 0.15s;
+}
+
+.ab-fo.is-in .ab-fo-line {
+  width: 34px;
+}
+
+.ab-fo-n {
+  position: absolute;
+  left: 0;
+  top: 33px;
+  width: 30px;
+  text-align: center;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.5s 0.3s;
+}
+
+.ab-fo.is-in .ab-fo-n {
+  opacity: 1;
+}
+
+.ab-fo-t {
+  grid-column: 2;
+  font-family: var(--f-d);
+  font-weight: 500;
+  font-size: clamp(15px, 1.5vw, 19px);
+  letter-spacing: 0.01em;
+}
+
+.ab-fo-arrow {
+  grid-column: 3;
+  color: var(--ink-3);
+  font-size: 15px;
+  transition: transform 0.35s var(--ease), color 0.35s;
+}
+
+.ab-fo:hover .ab-fo-arrow {
+  transform: translateX(5px);
+  color: var(--accent);
+}
+
+/* the depth timeline */
+.ab-route-body {
+  position: relative;
+  padding-left: 6px;
+}
+
+.ab-route-line {
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.ab-route-line i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(var(--accent), rgba(var(--accent-rgb), 0.25));
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.8);
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.ab-mlist {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ab-mv {
+  position: relative;
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 10px 0;
+}
+
+.ab-mv-dot {
+  position: absolute;
+  left: 5px;
+  top: 20px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-3);
+  background: var(--bg);
+  transition: border-color 0.4s, box-shadow 0.4s, background 0.4s;
+}
+
+.ab-mv-dot i {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.45s var(--ease-cinematic);
+}
+
+.ab-mv.is-pass .ab-mv-dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.7);
+}
+
+.ab-mv.is-pass .ab-mv-dot i {
+  transform: scale(1);
+}
+
+/* the year floats at its own depth */
+.ab-mv-y {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink-3);
+  transition: -webkit-text-stroke 0.4s;
+  will-change: transform;
+}
+
+.ab-mv.is-pass .ab-mv-y {
+  -webkit-text-stroke: 1px rgba(var(--accent-rgb), 0.85);
+}
+
+.ab-mv-b {
+  padding-top: 6px;
+  min-width: 0;
+}
+
+.ab-mv-t {
+  font-family: var(--f-d);
+  font-weight: 500;
+  font-size: clamp(15px, 1.5vw, 18px);
+}
+
+.ab-mv-o {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.ab-mv.is-live .ab-mv-t::after {
+  content: "● LIVE";
+  font-family: var(--f-m);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-left: 10px;
+  vertical-align: middle;
+  animation: abPulse 1.8s ease infinite;
+}
+
+/* the education plate */
+.ab-edu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 26px 28px;
+  border-radius: 18px;
+  background:
+    linear-gradient(140deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+/* blueprint corner grid */
+.ab-edu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(var(--ink-rgb), 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--ink-rgb), 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(circle at 88% 50%, #000, transparent 72%);
+  mask-image: radial-gradient(circle at 88% 50%, #000, transparent 72%);
+  pointer-events: none;
+}
+
+.ab-edu-seal {
+  position: relative;
+  flex: 0 0 auto;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--accent-rgb), 0.55);
+  box-shadow: inset 0 0 18px rgba(var(--accent-rgb), 0.16), 0 0 22px rgba(var(--accent-rgb), 0.14);
+}
+
+/* rotating light sweep on the seal */
+.ab-edu-seal::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(var(--accent-rgb), 0.5) 36deg,
+    transparent 80deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 60%);
+  mask-image: radial-gradient(circle, transparent 58%, #000 60%);
+  animation: abSealSpin 7s linear infinite;
+  will-change: transform;
+}
+
+@keyframes abSealSpin {
+  to { transform: rotate(360deg); }
+}
+
+.ab-edu-seal i {
+  font-family: var(--f-s);
+  font-style: italic;
+  font-size: 26px;
+  color: var(--accent);
+}
+
+.ab-edu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ab-edu-k {
+  font-size: 8.5px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+}
+
+.ab-edu-deg {
+  margin-top: 6px;
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(19px, 2vw, 25px);
+}
+
+.ab-edu-school {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.ab-edu-cgpa {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.ab-edu-cgpa b {
+  display: block;
+  font-size: 19px;
+  color: var(--accent);
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- ABOUT responsive ---------- */
+@media (max-width: 1120px) {
+  .ab-grid {
+    grid-template-columns: 0.92fr 1.08fr;
+  }
+}
+
+@media (max-width: 899px) {
+  .ab-head {
+    font-size: clamp(38px, 10.5vw, 58px);
+  }
+
+  .ab-grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .ab-side {
+    position: static;
+  }
+
+  .ab-lead {
+    font-size: 19.5px;
+  }
+
+  .ab-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .ab-stat {
+    padding: 16px 14px 14px;
+  }
+
+  .ab-mv {
+    grid-template-columns: 96px 1fr;
+    gap: 10px;
+  }
+
+  .ab-mv-dot {
+    top: 17px;
+  }
+
+  .ab-mv-y {
+    display: block;
+    width: 100%;
+    font-size: 26px;
+    text-align: right;
+    padding-right: 12px;
+  }
+
+  .ab-edu {
+    flex-wrap: wrap;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .ab-edu-cgpa {
+    text-align: left;
+  }
+
+  /* the beam is heavier on phones — keep it airy */
+  .ab-beam {
+    opacity: 0.8;
+    width: 190vmax;
+    height: 190vmax;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ab-photo-holo,
+  .ab-photo-scan,
+  .ab-edu-seal::before,
+  .ab-live i,
+  .ab-mv.is-live .ab-mv-t::after {
+    animation: none;
+  }
+
+  .ab-lead mark::after,
+  .ab-fo-line,
+  .ab-fo-n {
+    transition: none;
+  }
+
+  .ab-leadwrap.is-in .ab-lead mark::after,
+  .ab-fo.is-in .ab-fo-line {
+    transform: scaleX(1);
+    width: 34px;
+  }
+}
+
+/* ============================================================
+   EXPERIENCE v6 — THE FLIGHT RECORDER
+============================================================ */
+.fr {
+  position: relative;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* kicker */
+.fr-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--accent);
+  margin-bottom: clamp(14px, 2.4vh, 24px);
+}
+
+.fr-kicker i {
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.8);
+}
+
+.fr-lede {
+  margin-bottom: clamp(30px, 5vh, 56px);
+}
+
+.fr-lede-h {
+  font-family: var(--f-d);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(36px, 6.2vw, 96px);
+  line-height: 0.97;
+  letter-spacing: -0.02em;
+}
+
+.fr-lede-h .ln {
+  display: block;
+  overflow: hidden;
+  perspective: 700px;
+}
+
+.fr-lede-h .ln > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.fr-lede-h .serif {
+  text-transform: none;
+  color: var(--accent);
+  font-size: 1.04em;
+}
+
+.fr-sub {
+  margin-top: 18px;
+  max-width: 62ch;
+  color: var(--ink-2);
+  line-height: 1.85;
+  font-size: 14.5px;
+}
+
+/* ---------- the mission brief — 3D tilt card ---------- */
+.fr-brief {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 20px;
+  border-radius: 20px;
+  padding: clamp(22px, 3.4vw, 40px);
+  margin-bottom: clamp(44px, 7vh, 80px);
+  background: linear-gradient(150deg, var(--bg-2), var(--bg-3) 70%);
+  border: 1px solid var(--line-2);
+  box-shadow:
+    0 30px 60px rgba(0, 0, 0, 0.4),
+    0 0 46px rgba(var(--accent-rgb), 0.08);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* the glare that follows the cursor */
+.fr-brief::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 50%),
+    rgba(var(--accent-rgb), 0.12),
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+/* runway strip along the top */
+.fr-brief::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.9) 0 26px,
+    transparent 26px 48px
+  );
+  opacity: 0.65;
+}
+
+.fr-brief-glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  right: -70px;
+  top: -110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.fr-brief-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: var(--ink-2);
+}
+
+.fr-brief-name b {
+  color: var(--accent);
+}
+
+.fr-brief-badge {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.5);
+  border-radius: 30px;
+  padding: 3px 10px;
+  background: rgba(var(--accent-rgb), 0.07);
+}
+
+.fr-brief-role {
+  margin-top: 14px;
+  font-family: var(--f-d);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(26px, 3.6vw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.fr-brief-role .serif {
+  text-transform: none;
+  color: var(--accent);
+}
+
+.fr-brief-org {
+  margin-top: 10px;
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  color: var(--ink-3);
+}
+
+.fr-brief-desc {
+  margin-top: 14px;
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.fr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.fr-chips i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  padding: 6px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: var(--ink-2);
+  background: rgba(var(--ink-rgb), 0.03);
+  transition: border-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+}
+
+.fr-chips i:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+/* the altitude dial */
+.fr-brief-dial {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+  padding: 14px 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: rgba(var(--ink-rgb), 0.03);
+}
+
+.fr-brief-dial i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--accent-rgb), 0.6);
+  border-top-color: transparent;
+  border-right-color: transparent;
+  animation: frDial 3.2s linear infinite;
+  will-change: transform;
+}
+
+@keyframes frDial {
+  to { transform: rotate(360deg); }
+}
+
+.fr-brief-dial b {
+  font-size: 15px;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- the recorder log ---------- */
+.fr-log {
+  position: relative;
+}
+
+.fr-spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.fr-spine i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(var(--accent), rgba(var(--accent-rgb), 0.2));
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.8);
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+
+.fr-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 4vh, 44px);
+}
+
+.fr-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 64px 1fr;
+  align-items: start;
+}
+
+/* the node riding the spine */
+.fr-node {
+  grid-column: 2;
+  justify-self: center;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ink-3);
+  background: var(--bg);
+  z-index: 2;
+  transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+.fr-node i {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.5s var(--ease-cinematic);
+}
+
+.fr-item.is-pass .fr-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.75);
+}
+
+.fr-item.is-pass .fr-node i {
+  transform: scale(1);
+}
+
+.fr-node.is-box {
+  border-radius: 4px;
+}
+
+.fr-node.is-box i {
+  border-radius: 2px;
+}
+
+.fr-node.is-plan i {
+  transform: scale(1);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* the ghost number drifting behind the card */
+.fr-ghost {
+  position: absolute;
+  top: -22px;
+  font-size: clamp(90px, 11vw, 168px);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(var(--ink-rgb), 0.13);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+/* the log entry card */
+.fr-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 18px;
+  padding: clamp(20px, 2.6vw, 30px);
+  background: linear-gradient(160deg, var(--bg-2), var(--bg-3));
+  border: 1px solid var(--line-2);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease);
+}
+
+.fr-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.7), transparent);
+}
+
+/* odd entries sit left, even entries sit right */
+.fr-item:nth-child(odd) .fr-card {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.fr-item:nth-child(odd) .fr-ghost {
+  right: 6%;
+  text-align: right;
+}
+
+.fr-item:nth-child(even) .fr-card {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.fr-item:nth-child(even) .fr-ghost {
+  left: 6%;
+}
+
+.fr-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 28px 54px rgba(0, 0, 0, 0.38), 0 0 26px rgba(var(--accent-rgb), 0.12);
+}
+
+.fr-chead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.fr-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  background: rgba(var(--accent-rgb), 0.06);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+.fr-stamp i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: abPulse 1.9s ease infinite;
+}
+
+.fr-stamp.is-box {
+  color: var(--ink);
+  border-color: var(--line-2);
+  background: rgba(var(--ink-rgb), 0.05);
+}
+
+.fr-stamp.is-plan {
+  color: var(--accent);
+}
+
+.fr-cwhen {
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink-3);
+}
+
+.fr-t {
+  font-family: var(--f-d);
+  font-weight: 600;
+  font-size: clamp(17px, 1.9vw, 23px);
+  line-height: 1.18;
+  letter-spacing: 0.005em;
+}
+
+.fr-t .serif {
+  color: var(--accent);
+}
+
+.fr-d {
+  margin-top: 9px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.fr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.fr-tags i {
+  font-style: normal;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink-3);
+}
+
+/* ---------- the black box — impact ---------- */
+.fr-box {
+  position: relative;
+  z-index: 1;
+  border-radius: 18px;
+  padding: clamp(22px, 2.8vw, 34px);
+  background: linear-gradient(155deg, var(--bg-3), var(--bg-2));
+  overflow: hidden;
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.45), 0 0 40px rgba(var(--accent-rgb), 0.1);
+}
+
+/* rotating conic light border */
+.fr-box-border {
+  position: absolute;
+  inset: -2px;
+  border-radius: 20px;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--frba, 0deg),
+    rgba(var(--accent-rgb), 0.9),
+    transparent 22%,
+    transparent 55%,
+    rgba(var(--accent-rgb), 0.55) 74%,
+    transparent 92%
+  );
+  -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  animation: frBorderSpin 6s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@property --frba {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes frBorderSpin {
+  to { --frba: 360deg; }
+}
+
+.fr-box .fr-mlist {
+  list-style: none;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fr-box .fr-mlist li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.fr-box .fr-mlist b {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* the black box keeps full width of the log column */
+.fr-box-item .fr-box {
+  grid-column: 1 / 4;
+}
+
+.fr-box-item .fr-ghost {
+  right: 2%;
+}
+
+/* ---------- the flight plan — education ---------- */
+.fr-plan {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / 4;
+  border-radius: 18px;
+  padding: clamp(22px, 2.8vw, 34px);
+  border: 1px dashed rgba(var(--accent-rgb), 0.4);
+  background:
+    linear-gradient(rgba(var(--accent-rgb), 0.03), rgba(var(--accent-rgb), 0.03)),
+    var(--bg-2);
+  overflow: hidden;
+}
+
+/* blueprint grid */
+.fr-plan::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(var(--ink-rgb), 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--ink-rgb), 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+
+.fr-plan > * {
+  position: relative;
+}
+
+.fr-academic {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.fr-ac-kick {
+  font-size: 8px;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+}
+
+.fr-ac-t {
+  margin-top: 8px;
+  font-family: var(--f-d);
+  font-weight: 500;
+  font-size: 16.5px;
+}
+
+.fr-ac-d {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 70ch;
+}
+
+/* ---------- EXPERIENCE responsive ---------- */
+@media (max-width: 899px) {
+  .fr-lede-h {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+
+  .fr-brief {
+    grid-template-columns: 1fr;
+  }
+
+  .fr-brief-dial {
+    display: none;
+  }
+
+  /* the spine hugs the left edge; entries swing in from the right.
+     (!important — the desktop odd/even placement rules carry higher
+     specificity and would otherwise squeeze the cards) */
+  .fr-spine {
+    left: 9px;
+    translate: none;
+  }
+
+  .fr-item {
+    grid-template-columns: 28px 1fr;
+    padding-left: 4px;
+  }
+
+  .fr-node {
+    grid-column: 1 !important;
+    justify-self: center;
+    margin-top: 22px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .fr-card,
+  .fr-box,
+  .fr-plan {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  .fr-box-item .fr-box,
+  .fr-plan-item .fr-plan {
+    grid-column: 2 !important;
+  }
+
+  .fr-ghost {
+    font-size: 84px;
+    top: -14px;
+    left: auto !important;
+    right: 4px !important;
+    text-align: right;
+  }
+
+  .fr-box-border {
+    animation: none;
+    background: conic-gradient(
+      from 40deg,
+      rgba(var(--accent-rgb), 0.8),
+      transparent 30%,
+      transparent 60%,
+      rgba(var(--accent-rgb), 0.5) 78%,
+      transparent 95%
+    );
+  }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fr-brief-dial i,
+  .fr-stamp i,
+  .fr-box-border {
+    animation: none;
+  }
+}

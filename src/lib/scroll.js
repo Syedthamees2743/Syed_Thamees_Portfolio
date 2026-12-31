@@ -15,7 +15,9 @@ export function getLenis() {
 export function scrollToEl(el, opts = {}) {
   if (!el) return;
   if (lenis) {
-    lenis.scrollTo(el, { duration: 1.25, ...opts });
+    /* clear the floating navbar (sections use 88px scroll-margin
+       for native jumps — Lenis needs the offset explicitly) */
+    lenis.scrollTo(el, { duration: 1.25, offset: -84, ...opts });
   } else {
     el.scrollIntoView({ behavior: "smooth", block: "start" });
   }

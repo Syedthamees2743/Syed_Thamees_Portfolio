@@ -1,10 +1,12 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { TECH } from "../data.js";
 import { isMobile, isTouch, prefersReduced } from "../lib/device.js";
+import { reveal, revealEach } from "../lib/reveal.js";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
 /* Map data.js categories into groups */
 const GROUP_OF = {
@@ -23,37 +25,46 @@ const GROUP_OF = {
 const TIER_LABEL = { 1: "Core", 2: "Strong", 3: "Working" };
 const GROUPS = ["All", "Languages", "Backend", "Frontend", "Database", "Tools"];
 
+/* the board grid — 5 columns × up to 4 rows (percent coords) */
+const BOARD_W = 1000;
+const BOARD_H = 560;
+const COLS = 5;
+const px = (c) => 9 + c * 20.5; // 9, 29.5, 50, 70.5, 91  (%)
+const py = (r) => 12 + r * 25.4; // 12, 37.4, 62.8, 88.2 (%)
+
 /* ============================================================
-   TECH — THE HELIX CONVEYOR (all-new template).
+   TECH v6 — "THE CIRCUIT LAB".
 
-   The stack is mounted on a true 3D ring. On phones, horizontal
-   swipe rotates the ring and flies the next technology to the
-   front, where it ignites — glow ring, light burst, dossier print.
-   Orbiting light streaks ride the ring, the floor reflects the
-   front tool, and a tick rail tracks your position.
+   The stack as a live printed circuit board:
 
-   Two choreographies, both fully 3D + light:
-   · LAPTOP — the whole helix leans toward your cursor
-   · MOBILE — the helix breathes (auto sway) while horizontal
-     swipe turns it, so vertical page scroll stays normal
+   · LAPTOP — a real 3D board: tilted into depth (rotateX),
+     every technology is an IC package standing on the PCB
+     with its own pins. Copper traces connect related chips
+     and light pulses travel the routes forever. Hover a chip
+     — it lifts out of its socket, its traces run hot and the
+     oscilloscope dossier prints on the right. The whole
+     board tilts toward your cursor.
 
-   Engine: one render pass writes rotation + per-cell scale/
-   opacity (transform only). Horizontal touch gestures rotate
-   the ring; vertical touch gestures remain native page scroll.
-   The whole setup lives in one
-   gsap.context so a filter change rebuilds it cleanly.
+   · MOBILE — "THE DEAL RACK": a full 3D coverflow of DIMM
+     cards. Swipe (or let it auto-rotate) — cards fan around
+     the selected one in real perspective, generous spacing,
+     the dossier prints below. No cramped chip rail, no flat
+     list — a genuinely 3D phone design.
 ============================================================ */
 export default function Tech() {
   const secRef = useRef(null);
-  const wrapRef = useRef(null);
   const stageRef = useRef(null);
-  const ringRef = useRef(null);
   const tiltRef = useRef(null);
-  const hudRef = useRef(null);
-  const railFillRef = useRef(null);
-
+  const svgRef = useRef(null);
+  const fanRef = useRef(null);
+  const hoverRef = useRef(false);
+  const scanHoldRef = useRef(0);
+  const posRef = useRef(0);
+  const dragRef = useRef(null);
   const [group, setGroup] = useState("All");
-  const [shown, setShown] = useState(0);
+  const [active, setActive] = useState(0);
+
+  const MOBILE = useMemo(() => isMobile(), []);
 
   const list = useMemo(
     () => (group === "All" ? TECH : TECH.filter((t) => (GROUP_OF[t.cat] || "Tools") === group)),
@@ -69,244 +80,507 @@ export default function Tech() {
     return c;
   }, []);
 
-  const cur = list[Math.min(shown, list.length - 1)] || list[0] || TECH[0];
-  const N = list.length;
-  const step = N ? 360 / N : 360;
+  const cur = list[Math.min(active, list.length - 1)] || list[0] || TECH[0];
 
-  /* ---------- HUD swap whenever the front tool changes ---------- */
-  useLayoutEffect(() => {
-    if (!hudRef.current || prefersReduced()) return;
-    gsap.fromTo(
-      hudRef.current.querySelectorAll(".hx-swap"),
-      { y: 16, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: "power3.out", overwrite: "auto" },
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, group]);
+  /* ---------- deterministic chip layout for the current list ---------- */
+  const layout = useMemo(() => {
+    const map = new Map();
+    list.forEach((t, i) => {
+      map.set(t.id, {
+        x: px(i % COLS),
+        y: py(Math.floor(i / COLS)),
+      });
+    });
+    return map;
+  }, [list]);
 
-  /* ---------- the helix engine (fully rebuilt on group change) ---------- */
+  /* ---------- copper traces between related chips ---------- */
+  const traces = useMemo(() => {
+    const out = [];
+    const seen = new Set();
+    list.forEach((t) => {
+      const a = layout.get(t.id);
+      if (!a) return;
+      t.rel.forEach((rid) => {
+        if (rid === t.id) return;
+        const b = layout.get(rid);
+        if (!b) return;
+        const key = [t.id, rid].sort().join("→");
+        if (seen.has(key)) return;
+        seen.add(key);
+        const ax = (a.x / 100) * BOARD_W;
+        const ay = (a.y / 100) * BOARD_H;
+        const bx = (b.x / 100) * BOARD_W;
+        const by = (b.y / 100) * BOARD_H;
+        const mx = Math.round((ax + bx) / 2);
+        const d =
+          Math.abs(ay - by) < 6
+            ? `M${Math.round(ax)} ${Math.round(ay)} L${Math.round(bx)} ${Math.round(by)}`
+            : `M${Math.round(ax)} ${Math.round(ay)} L${mx} ${Math.round(ay)} L${mx} ${Math.round(by)} L${Math.round(bx)} ${Math.round(by)}`;
+        out.push({
+          key,
+          a: t.id,
+          b: rid,
+          d,
+          ax: Math.round(ax),
+          ay: Math.round(ay),
+          bx: Math.round(bx),
+          by: Math.round(by),
+        });
+      });
+    });
+    return out;
+  }, [list, layout]);
+
+  /* ---------- section head entrance ---------- */
   useLayoutEffect(() => {
     const sec = secRef.current;
-    const wrap = wrapRef.current;
+    if (!sec) return;
+    const ctx = gsap.context(() => {
+      reveal(sec, [
+        {
+          sel: ".cb-head > *",
+          from: { y: 22, opacity: 0 },
+          to: { y: 0, opacity: 1, duration: 0.7, stagger: 0.08, ease: "power3.out" },
+        },
+      ]);
+    }, sec);
+    return () => ctx.revert();
+  }, []);
+
+  /* ============================================================
+     DESKTOP — THE CIRCUIT BOARD ENGINE
+  ============================================================ */
+  useLayoutEffect(() => {
+    if (MOBILE) return;
+    const sec = secRef.current;
     const stage = stageRef.current;
-    const ring = ringRef.current;
     const tilt = tiltRef.current;
-    if (!sec || !wrap || !stage || !ring || !tilt || !N) return;
+    const svg = svgRef.current;
+    if (!sec || !stage || !tilt || !svg || !list.length) return;
 
     const REDUCED = prefersReduced();
     const TOUCH = isTouch();
     const extra = [];
-    const state = { armed: false, dealing: false, settled: false, front: -1, p: 0 };
-    let sway = null; /* mobile breath — started only after the entrance settles */
-    let swipeRot = 0;
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let swipeStartRot = 0;
-    let swipeAxis = "";
+    let scanTimer = null;
+    const pulseTweens = [];
+    let pulsesLive = false;
 
-    const ctx = gsap.context(() => {
-      /* geometry: ring radius from the stage width */
-      const setRadius = () => {
-        const W = stage.clientWidth || 900;
-        const R =
-          W < 900
-            ? Math.max(210, Math.min(W * 0.55, 280))
-            : Math.max(290, Math.min(W * 0.3, 450));
-        stage.style.setProperty("--hx-r", Math.round(R) + "px");
-      };
-      setRadius();
+    /* the board rests tilted into the screen */
+    gsap.set(tilt, { rotationX: 13, transformPerspective: 1500 });
 
-      /* normal page scroll: the stack occupies one viewport */
-      wrap.style.height = "100svh";
+    /* ---------- chips are placed on the board ---------- */
+    const chipEls = () => gsap.utils.toArray(".cb-chip", stage);
 
-      const items = gsap.utils.toArray(".hx-item", stage);
-      const cells = items.map((it) => it.firstElementChild);
-      const ticks = gsap.utils.toArray(".hx-tickdot", sec);
-
-      /* ---------- the single render pass (rotation truth → DOM) ---------- */
-      const render = (p, force, rotOverride) => {
-        state.p = p;
-        const rot = rotOverride ?? -360 * p;
-        ring.style.transform = `rotateY(${rot.toFixed(3)}deg)`;
-
-        let bestI = 0;
-        let bestA = 999;
-        for (let i = 0; i < N; i++) {
-          let wa = (((i * step + rot) % 360) + 360) % 360;
-          if (wa > 180) wa -= 360;
-          if (Math.abs(wa) < Math.abs(bestA)) {
-            bestA = wa;
-            bestI = i;
-          }
-          if (state.armed && !state.dealing) {
-            const t = (Math.cos((wa * Math.PI) / 180) + 1) / 2; // 1 = facing you
-            gsap.set(cells[i], {
-              opacity: 0.15 + 0.85 * Math.pow(t, 1.6),
-              scale: 0.78 + 0.38 * t,
-            });
-          }
-          items[i].style.zIndex = String(100 + Math.round(Math.cos((wa * Math.PI) / 180) * 50));
-        }
-
-        if (railFillRef.current) railFillRef.current.style.transform = `scaleY(${p})`;
-
-        /* front tool changed → HUD + glow + rail ticks */
-        if (force || bestI !== state.front) {
-          state.front = bestI;
-          items.forEach((it, i) => it.classList.toggle("is-front", i === bestI));
-          ticks.forEach((tk, i) => tk.classList.toggle("on", i === bestI));
-          setShown(bestI);
-
-          if (state.armed && !REDUCED) {
-            const glow = stage.querySelector(".hx-glow");
-            if (glow) {
-              glow.classList.remove("is-live");
-              void glow.offsetWidth;
-              glow.classList.add("is-live");
-            }
-          }
-        }
-      };
-
-      /* ---------- entrance: the helix assembles from deep space ---------- */
-      const hudEls = [sec.querySelector(".hx-hud"), sec.querySelector(".hx-rail")];
-
-      if (!REDUCED) {
-        gsap.set(tilt, { opacity: 0, y: 80, rotationX: 16, transformPerspective: 1200 });
-        gsap.set(cells, { z: -560, opacity: 0 });
-        gsap.set(hudEls, { opacity: 0, y: 18 });
-
-        const enter = () => {
-          if (state.armed) return;
-          state.armed = true;
-          state.dealing = true;
-          gsap.to(tilt, {
-            opacity: 1,
-            y: 0,
-            rotationX: -8,
-            duration: 1.0,
-            ease: "power4.out",
-            onComplete: () => {
-              /* hand over to device-specific motion from the settled base */
-              state.settled = true;
-              if (sway) sway.play();
-            },
-          });
-          gsap.to(cells, {
-            z: 0,
-            opacity: 1,
-            duration: 0.95,
-            delay: 0.08,
-            stagger: 0.035,
-            ease: "power3.out",
-            onComplete: () => {
-              state.dealing = false;
-              render(state.p, true);
-            },
-          });
-          gsap.to(hudEls, { opacity: 1, y: 0, duration: 0.7, delay: 0.45, ease: "power3.out" });
-          render(state.p, true);
-        };
-
-        const r = wrap.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.82) requestAnimationFrame(enter);
-        else ScrollTrigger.create({ trigger: wrap, start: "top 82%", once: true, onEnter: enter });
-
-      } else {
-        state.armed = true;
-        gsap.set(tilt, { rotationX: -8, transformPerspective: 1200 });
-        render(0, true);
+    const dealChips = (fast) => {
+      const nodes = chipEls();
+      if (REDUCED) {
+        gsap.set(nodes, { opacity: 1 });
+        return;
       }
+      gsap.killTweensOf(nodes);
+      gsap.set(nodes, { opacity: 0 });
+      gsap.fromTo(
+        nodes,
+        { y: -26, z: 90, rotationX: -34, opacity: 0 },
+        {
+          y: 0,
+          z: 0,
+          rotationX: 0,
+          opacity: 1,
+          duration: fast ? 0.55 : 0.75,
+          stagger: { each: fast ? 0.03 : 0.05, from: "start" },
+          ease: "back.out(1.8)",
+          clearProps: "transform, opacity",
+        },
+      );
+    };
 
-      /* ---------- device-specific choreography ---------- */
-      if (!TOUCH && !REDUCED) {
-        /* LAPTOP — the helix leans toward the cursor */
-        const rx = gsap.quickTo(tilt, "rotationX", { duration: 0.9, ease: "power3" });
-        const ry = gsap.quickTo(tilt, "rotationY", { duration: 0.9, ease: "power3" });
-        const onMove = (e) => {
-          if (!state.settled) return; /* never fight the entrance */
-          const rc = stage.getBoundingClientRect();
-          const nx = (e.clientX - rc.left) / rc.width - 0.5;
-          const ny = (e.clientY - rc.top) / rc.height - 0.5;
-          rx(-8 + ny * 5);
-          ry(nx * 7);
-        };
-        const onLeave = () => {
-          rx(-8);
-          ry(0);
-        };
-        stage.addEventListener("pointermove", onMove);
-        stage.addEventListener("pointerleave", onLeave);
-        extra.push(() => {
-          stage.removeEventListener("pointermove", onMove);
-          stage.removeEventListener("pointerleave", onLeave);
-        });
-      } else if (!REDUCED) {
-        /* MOBILE — the helix breathes; horizontal swipe rotates the ring */
-        sway = gsap.to(tilt, {
-          rotationX: "+=3",
-          duration: 3.2,
-          yoyo: true,
-          repeat: -1,
-          ease: "sine.inOut",
-          paused: true,
-        });
-        const onPointerDown = (e) => {
-          if (e.pointerType !== "touch") return;
-          swipeStartX = e.clientX;
-          swipeStartY = e.clientY;
-          swipeStartRot = swipeRot;
-          swipeAxis = "";
-        };
-        const onPointerMove = (e) => {
-          if (e.pointerType !== "touch" || !swipeStartX) return;
-          const dx = e.clientX - swipeStartX;
-          const dy = e.clientY - swipeStartY;
-          if (!swipeAxis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
-            swipeAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-          }
-          if (swipeAxis !== "x") return;
-          e.preventDefault();
-          swipeRot = swipeStartRot + dx * 0.55;
-          render(state.p, false, swipeRot);
-        };
-        const onPointerEnd = (e) => {
-          if (e.pointerType !== "touch") return;
-          swipeStartX = 0;
-          swipeStartY = 0;
-          swipeAxis = "";
-        };
-        stage.addEventListener("pointerdown", onPointerDown, { passive: true });
-        stage.addEventListener("pointermove", onPointerMove, { passive: false });
-        stage.addEventListener("pointerup", onPointerEnd, { passive: true });
-        stage.addEventListener("pointercancel", onPointerEnd, { passive: true });
-        extra.push(() => sway && sway.kill());
-        extra.push(() => {
-          stage.removeEventListener("pointerdown", onPointerDown);
-          stage.removeEventListener("pointermove", onPointerMove);
-          stage.removeEventListener("pointerup", onPointerEnd);
-          stage.removeEventListener("pointercancel", onPointerEnd);
-        });
+    /* ---------- the traces fade in ---------- */
+    const traceEls = () => gsap.utils.toArray(".cb-trace", svg);
+    const wakeTraces = () => {
+      const els = traceEls();
+      if (REDUCED) {
+        gsap.set(els, { opacity: 1 });
+        return;
       }
+      gsap.killTweensOf(els);
+      gsap.set(els, { opacity: 0 });
+      gsap.to(els, { opacity: 1, duration: 0.7, stagger: 0.012, ease: "power1.inOut", delay: 0.15 });
+    };
 
-      /* radius reacts to resizes */
-      const onResize = () => {
-        setRadius();
-        render(state.p, true, swipeRot);
+    /* ---------- light pulses riding the copper ---------- */
+    const launchPulses = () => {
+      pulseTweens.forEach((t) => t.kill());
+      pulseTweens.length = 0;
+      svg.querySelectorAll(".cb-pulse").forEach((p) => p.remove());
+      if (REDUCED) return;
+      const els = traceEls();
+      const N = Math.min(7, els.length);
+      for (let k = 0; k < N; k++) {
+        const path = els[(k * 3) % els.length];
+        if (!path) continue;
+        const c = document.createElementNS(svg.namespaceURI, "circle");
+        c.setAttribute("r", "3.6");
+        c.setAttribute("class", "cb-pulse");
+        svg.appendChild(c);
+        pulseTweens.push(
+          gsap.to(c, {
+            motionPath: { path, align: path, alignOrigin: [0.5, 0.5] },
+            duration: 3.4 + (k % 3) * 1.3,
+            delay: k * 0.55,
+            repeat: -1,
+            ease: "none",
+            paused: !pulsesLive,
+          }),
+        );
+      }
+    };
+    const setPulses = (on) => {
+      pulsesLive = on;
+      pulseTweens.forEach((t) => (on ? t.play() : t.pause()));
+    };
+
+    /* first ignition — wait until the board scrolls into view */
+    const r0 = stage.getBoundingClientRect();
+    const ignite = () => {
+      dealChips(false);
+      wakeTraces();
+      launchPulses();
+    };
+    if (REDUCED || r0.top < window.innerHeight * 0.88) {
+      ignite();
+    } else {
+      ScrollTrigger.create({
+        trigger: stage,
+        start: "top 88%",
+        once: true,
+        onEnter: ignite,
+      });
+    }
+
+    /* power management — everything sleeps off-screen */
+    ScrollTrigger.create({
+      trigger: sec,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (s) => setPulses(s.isActive && !document.hidden),
+    });
+
+    /* idle auto-scan — the system reads itself */
+    if (!REDUCED) {
+      scanTimer = setInterval(() => {
+        if (document.hidden || hoverRef.current) return;
+        if (performance.now() < scanHoldRef.current) return;
+        setActive((a) => (a + 1) % list.length);
+      }, 2800);
+    }
+
+    /* ---------- chip interaction ---------- */
+    const focusChip = (id, fromTap) => {
+      const idx = list.findIndex((t) => t.id === id);
+      if (idx < 0) return;
+      scanHoldRef.current = performance.now() + 7000;
+      setActive(idx);
+      if (fromTap) {
+        const chip = stage.querySelector(`.cb-chip[data-id="${id}"]`);
+        if (chip && !prefersReduced()) {
+          gsap.fromTo(chip, { z: 34 }, { z: 0, duration: 0.55, ease: "back.out(3)", clearProps: "transform" });
+        }
+      }
+    };
+
+    chipEls().forEach((n) => {
+      const onEnter = () => {
+        hoverRef.current = true;
+        focusChip(n.dataset.id);
       };
-      window.addEventListener("resize", onResize);
-      extra.push(() => window.removeEventListener("resize", onResize));
-    }, sec);
+      const onLeave = () => {
+        hoverRef.current = false;
+      };
+      const onTap = (e) => {
+        e.preventDefault();
+        focusChip(n.dataset.id, true);
+      };
+      if (!TOUCH) {
+        n.addEventListener("pointerenter", onEnter);
+        n.addEventListener("pointerleave", onLeave);
+      }
+      n.addEventListener("click", onTap);
+      extra.push(() => {
+        if (!TOUCH) {
+          n.removeEventListener("pointerenter", onEnter);
+          n.removeEventListener("pointerleave", onLeave);
+        }
+        n.removeEventListener("click", onTap);
+      });
+    });
 
-    /* other sections' triggers must learn the new pin height */
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    /* ---------- the board tilts toward the cursor ---------- */
+    if (!TOUCH && !REDUCED) {
+      const tx = gsap.quickTo(tilt, "rotationX", { duration: 1.1, ease: "power3" });
+      const ty = gsap.quickTo(tilt, "rotationY", { duration: 1.1, ease: "power3" });
+      const onMove = (e) => {
+        const rc = stage.getBoundingClientRect();
+        const nx = (e.clientX - (rc.left + rc.width / 2)) / rc.width;
+        const ny = (e.clientY - (rc.top + rc.height / 2)) / rc.height;
+        ty(nx * 5);
+        tx(13 + ny * -4);
+      };
+      const onOut = () => {
+        tx(13);
+        ty(0);
+      };
+      stage.addEventListener("pointermove", onMove);
+      stage.addEventListener("pointerleave", onOut);
+      extra.push(() => {
+        stage.removeEventListener("pointermove", onMove);
+        stage.removeEventListener("pointerleave", onOut);
+      });
+    }
 
     return () => {
       extra.forEach((f) => f());
-      ctx.revert();
+      if (scanTimer) clearInterval(scanTimer);
+      pulseTweens.forEach((t) => t.kill());
+      svg.querySelectorAll(".cb-pulse").forEach((p) => p.remove());
+    };
+  }, [group, list, MOBILE]);
+
+  /* ============================================================
+     MOBILE — THE 3D DEAL RACK (coverflow)
+  ============================================================ */
+  useEffect(() => {
+    if (!MOBILE) return;
+    const fan = fanRef.current;
+    const sec = secRef.current;
+    if (!fan || !sec) return;
+
+    let spacing = Math.min(118, window.innerWidth * 0.27);
+    const onResize = () => {
+      spacing = Math.min(118, window.innerWidth * 0.27);
+      renderFan();
+    };
+    window.addEventListener("resize", onResize);
+
+    const cards = () => gsap.utils.toArray(".cf-card", fan);
+
+    /* position every card around the current float position */
+    function renderFan() {
+      const pos = posRef.current;
+      cards().forEach((el, i) => {
+        const off = i - pos;
+        const abs = Math.abs(off);
+        if (abs > 3.2) {
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          el.style.transform = "translate(-50%,-50%) translateX(" + off * spacing + "px) translateZ(-260px)";
+          return;
+        }
+        el.style.opacity = String(Math.max(0, 1 - abs * 0.24));
+        el.style.pointerEvents = abs > 3.1 ? "none" : "auto";
+        el.style.zIndex = String(100 - Math.round(abs * 10));
+        el.style.transform =
+          "translate(-50%,-50%) translateX(" +
+          (off * spacing).toFixed(1) +
+          "px) rotateY(" +
+          (-off * 36).toFixed(1) +
+          "deg) translateZ(" +
+          (-abs * 105).toFixed(1) +
+          "px)";
+      });
+      const dots = sec.querySelectorAll(".cf-dot");
+      dots.forEach((d, i) => d.classList.toggle("is-on", i === Math.round(pos) % Math.max(1, dots.length)));
+    }
+
+    /* glide to a position */
+    function glideTo(target, instant) {
+      const t = Math.max(0, Math.min(list.length - 1, target));
+      if (instant) {
+        posRef.current = t;
+        renderFan();
+        setActive(Math.round(t));
+        return;
+      }
+      gsap.to(posRef, {
+        v: t,
+        duration: 0.65,
+        ease: "power3.out",
+        onUpdate: renderFan,
+        onComplete: () => {
+          posRef.current = t;
+          renderFan();
+        },
+      });
+      setActive(Math.round(t));
+    }
+
+    /* drag / swipe */
+    const onDown = (e) => {
+      dragRef.current = {
+        startX: e.clientX,
+        startPos: posRef.current,
+        moved: 0,
+        raf: null,
+      };
+      gsap.killTweensOf(posRef);
+      try {
+        fan.setPointerCapture && fan.setPointerCapture(e.pointerId);
+      } catch (_) {
+        /* synthetic / stale pointerId — capture is an optimisation only */
+      }
+    };
+    const onMove = (e) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = e.clientX - d.startX;
+      d.moved = Math.max(d.moved, Math.abs(dx));
+      posRef.current = Math.max(-0.6, Math.min(list.length - 0.4, d.startPos - dx / spacing));
+      renderFan();
+    };
+    const onUp = () => {
+      const d = dragRef.current;
+      dragRef.current = null;
+      if (!d) return;
+      if (d.moved < 8) return; /* it was a tap — the click handler takes it */
+      glideTo(Math.round(posRef.current));
+    };
+    fan.addEventListener("pointerdown", onDown);
+    fan.addEventListener("pointermove", onMove);
+    fan.addEventListener("pointerup", onUp);
+    fan.addEventListener("pointercancel", onUp);
+
+    /* tap a card — bring it home */
+    cards().forEach((el, i) => {
+      const onTap = (e) => {
+        if (dragRef.current && dragRef.current.moved > 8) return;
+        e.preventDefault();
+        scanHoldRef.current = performance.now() + 9000;
+        glideTo(i);
+      };
+      el.addEventListener("click", onTap);
+    });
+
+    /* idle auto-rotate while on stage */
+    let onStage = false;
+    const io = new IntersectionObserver(([e]) => (onStage = e.isIntersecting), { threshold: 0.15 });
+    io.observe(fan);
+    const auto = setInterval(() => {
+      if (!onStage || document.hidden || dragRef.current) return;
+      if (performance.now() < scanHoldRef.current) return;
+      glideTo((Math.round(posRef.current) + 1) % list.length);
+    }, 3800);
+
+    renderFan();
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      fan.removeEventListener("pointerdown", onDown);
+      fan.removeEventListener("pointermove", onMove);
+      fan.removeEventListener("pointerup", onUp);
+      fan.removeEventListener("pointercancel", onUp);
+      clearInterval(auto);
+      io.disconnect();
+      gsap.killTweensOf(posRef);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [group, N]);
+  }, [group, list, MOBILE]);
+
+  /* mobile entrance effects */
+  useLayoutEffect(() => {
+    if (!MOBILE) return;
+    const sec = secRef.current;
+    if (!sec) return;
+    const ctx = gsap.context(() => {
+      revealEach(sec, [
+        {
+          sel: ".cf-stage",
+          from: { y: 50, opacity: 0, rotationX: -16, transformPerspective: 1100 },
+          to: { y: 0, opacity: 1, rotationX: 0, duration: 0.9, ease: "power3.out" },
+          start: "top 92%",
+        },
+        {
+          sel: ".cb-dossier",
+          from: { y: 40, opacity: 0, rotationY: -12, transformPerspective: 900 },
+          to: { y: 0, opacity: 1, rotationY: 0, duration: 0.75, ease: "power3.out" },
+          start: "top 96%",
+        },
+      ]);
+    }, sec);
+    return () => ctx.revert();
+  }, [MOBILE]);
+
+  /* ---------- dossier sync: hot traces + highlight + swap ---------- */
+  useEffect(() => {
+    const sec = secRef.current;
+    if (!sec) return;
+    const id = cur?.id;
+
+    /* hot traces on the board */
+    const svg = svgRef.current;
+    if (svg) {
+      const hot = (el) => el.dataset.a === id || el.dataset.b === id;
+      svg.querySelectorAll(".cb-trace").forEach((p) => p.classList.toggle("is-hot", hot(p)));
+      svg.querySelectorAll(".cb-pad").forEach((p) => p.classList.toggle("is-hot", hot(p)));
+      sec.querySelectorAll(".cb-chip").forEach((n) => n.classList.toggle("is-act", n.dataset.id === id));
+    }
+
+    if (!prefersReduced()) {
+      gsap.fromTo(
+        sec.querySelectorAll(".cb-dossier .cb-swap"),
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.35, stagger: 0.035, ease: "power3.out", overwrite: "auto" },
+      );
+    }
+  }, [active, group, cur]);
+
+  const switchGroup = (g) => {
+    if (g === group) return;
+    setGroup(g);
+    setActive(0);
+    posRef.current = 0;
+  };
+
+  const selectFromReel = (idx) => {
+    scanHoldRef.current = performance.now() + 7000;
+    setActive(idx);
+    posRef.current = idx;
+  };
+
+  /* ---------------- dossier body (shared by both screens) ---------------- */
+  const dossier = (
+    <aside className="cb-dossier" aria-live="polite">
+      <p className="cb-dscope mono">
+        <i aria-hidden="true" />
+        OSCILLOSCOPE — SIGNAL LOCKED
+      </p>
+      <p className="cb-dtag mono cb-swap">
+        {cur.cat} · TIER {cur.tier} {TIER_LABEL[cur.tier].toUpperCase()}
+      </p>
+      <h3 className="cb-dname cb-swap">{cur.name}</h3>
+      <p className="cb-ddesc cb-swap">{cur.desc}</p>
+      <p className="cb-drel cb-swap">
+        <em>TRACE LINKED</em>
+        {cur.rel.map((rid) => {
+          const rt = TECH.find((x) => x.id === rid);
+          return rt ? (
+            <i key={rid}>
+              <img src={rt.icon} alt="" loading="lazy" />
+              {rt.name}
+            </i>
+          ) : null;
+        })}
+      </p>
+      <div className="cb-dstatus mono" aria-hidden="true">
+        <span className="cb-dled on" />
+        <span className="cb-dled on" />
+        <span className="cb-dled" />
+        <span>
+          {MOBILE ? "RACK STABLE" : "BOARD STABLE"} — {list.length} NODES LIVE
+        </span>
+      </div>
+    </aside>
+  );
 
   return (
     <section className="sec" id="technology" ref={secRef}>
@@ -316,24 +590,54 @@ export default function Tech() {
         <span className="sh-line"></span>
       </header>
 
-      <div className="hx-head">
-        <h2 className="hx-h">
-          {TECH.length} tools on one <em className="serif">helix</em>.
+      <div className="cb-head">
+        <h2 className="cb-h">
+          {TECH.length} systems <em className="serif">{MOBILE ? "on the rack." : "on the board."}</em>
         </h2>
-        <p className="hx-sub">
-          The stack sits on a 3D ring. On phones, <b>swipe left or right across the stack</b> to rotate
-          it and bring each tool to the front. Vertical scrolling stays normal.
+        <p className="cb-sub">
+          {MOBILE ? (
+            <>
+              Swipe the <b>3D card rack</b> — every technology is a DIMM you can pull. The scope
+              prints the selected card below.
+            </>
+          ) : (
+            <>
+              A living <b>3D circuit board</b> — every technology is a chip standing on the PCB,
+              wired to the stack it works with. Hover a chip to lift it and run its traces hot.
+            </>
+          )}
         </p>
 
-        <div className="hx-filters" role="tablist" aria-label="Technology groups">
+        <div className="cb-reel" aria-label="Rolling technology stack">
+          <div className="cb-reel-track">
+            {[0, 1].map((copy) =>
+              list.map((t, i) => (
+                <button
+                  type="button"
+                  className={"cb-reel-item mono" + (i === active ? " is-active" : "")}
+                  key={copy + "-" + t.id}
+                  onClick={() => selectFromReel(i)}
+                  tabIndex={copy === 0 ? 0 : -1}
+                  aria-hidden={copy === 1 ? "true" : undefined}
+                  aria-label={copy === 0 ? t.name + " — show details" : undefined}
+                >
+                  <img src={t.icon} alt="" loading="lazy" draggable="false" />
+                  <span>{t.short || t.name}</span>
+                </button>
+              )),
+            )}
+          </div>
+        </div>
+
+        <div className="cb-filters" role="tablist" aria-label="Technology groups">
           {GROUPS.map((g) => (
             <button
               key={g}
               type="button"
               role="tab"
               aria-selected={group === g}
-              className={"hx-tab mono" + (group === g ? " is-on" : "")}
-              onClick={() => setGroup((cur) => (cur === g ? cur : g))}
+              className={"cb-tab mono" + (group === g ? " is-on" : "")}
+              onClick={() => switchGroup(g)}
             >
               {g}
               <i>{counts[g] || 0}</i>
@@ -342,101 +646,105 @@ export default function Tech() {
         </div>
       </div>
 
-      {/* ---------- the normal-scroll helix ---------- */}
-      <div className="hx-wrap" ref={wrapRef}>
-        <div className="hx-sticky">
-          <div className="hx-stage" ref={stageRef}>
-            <span className="hx-floor" aria-hidden="true" />
-            <span className="hx-glow" aria-hidden="true" />
+      {/* ============================ MOBILE — THE 3D DEAL RACK ============================ */}
+      {MOBILE && (
+        <div className="cf-wrap">
+          <div className="cf-stage" ref={fanRef} aria-label="Technology rack — swipe to browse">
+            {list.map((t, i) => (
+              <button
+                type="button"
+                className={"cf-card mono" + (i === active ? " is-on" : "")}
+                key={t.id}
+                data-id={t.id}
+                aria-label={t.name + " — " + t.cat}
+              >
+                <span className="cf-socket" aria-hidden="true">
+                  <img src={t.icon} alt="" loading="lazy" draggable="false" />
+                  <i className="cf-socket-ring" />
+                  <i className="cf-socket-notch" />
+                </span>
+                <b className="cf-name">{t.short || t.name}</b>
+                <span className="cf-meta">
+                  <i className="cf-tier">{TIER_LABEL[t.tier].toUpperCase()}</i>
+                  <i className="cf-cat">{t.cat.toUpperCase()}</i>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="cf-dots" aria-hidden="true">
+            {list.map((t, i) => (
+              <i key={t.id} className={"cf-dot" + (i === active ? " is-on" : "")} />
+            ))}
+          </div>
+          <p className="cf-note mono" aria-hidden="true">
+            <i aria-hidden="true" />
+            SWIPE THE RACK · TAP A CARD — {list.length} LIVE
+          </p>
 
-            <div className="hx-tilt" ref={tiltRef}>
-              <div className="hx-ring" ref={ringRef}>
-                {list.map((t, i) => (
-                  <div
-                    className="hx-item"
-                    key={t.id}
-                    style={{ "--a": (i * step).toFixed(3) + "deg" }}
-                  >
-                    <div className="hx-cell">
-                      <span className="hx-ic">
-                        <img src={t.icon} alt="" loading="lazy" draggable="false" />
-                      </span>
-                      <b className="hx-nm">{t.name}</b>
-                      <span className="hx-tier mono" aria-hidden="true">
-                        <i className={t.tier >= 1 ? "f" : ""} />
-                        <i className={t.tier >= 2 ? "f" : ""} />
-                        <i className={t.tier >= 3 ? "f" : ""} />
-                      </span>
-                    </div>
-                  </div>
+          {dossier}
+        </div>
+      )}
+
+      {/* ============================ DESKTOP — THE CIRCUIT LAB ============================ */}
+      {!MOBILE && (
+      <div className="cb-lab">
+        <div className="cb-stage" ref={stageRef}>
+          <div className="cb-tilt" ref={tiltRef}>
+            <div className="cb-board">
+              {/* solder mask texture */}
+              <span className="cb-mask" aria-hidden="true" />
+
+              {/* copper traces */}
+              <svg
+                className="cb-traces"
+                ref={svgRef}
+                viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                {traces.map((t) => (
+                  <g key={t.key}>
+                    <path className="cb-trace" data-a={t.a} data-b={t.b} d={t.d} />
+                    <circle className="cb-pad" data-a={t.a} data-b={t.b} cx={t.ax} cy={t.ay} r="5" />
+                    <circle className="cb-pad" data-a={t.a} data-b={t.b} cx={t.bx} cy={t.by} r="5" />
+                  </g>
                 ))}
-                {/* orbiting light streaks */}
-                <i className="hx-streak s1" style={{ "--a": "26deg" }} aria-hidden="true" />
-                <i className="hx-streak s2" style={{ "--a": "150deg" }} aria-hidden="true" />
-                <i className="hx-streak s3" style={{ "--a": "266deg" }} aria-hidden="true" />
-              </div>
+              </svg>
+
+              {/* the IC packages */}
+              {list.map((t) => {
+                const p = layout.get(t.id);
+                if (!p) return null;
+                return (
+                  <button
+                    type="button"
+                    className={"cb-chip mono" + (t.tier === 1 ? " is-core" : "")}
+                    key={t.id}
+                    data-id={t.id}
+                    style={{ left: p.x + "%", top: p.y + "%" }}
+                    aria-label={t.name + " — " + t.cat}
+                  >
+                    <i className="cb-chip-pin pl" aria-hidden="true" />
+                    <i className="cb-chip-pin pr" aria-hidden="true" />
+                    <span className="cb-chip-notchole" aria-hidden="true" />
+                    <span className="cb-chip-ic">
+                      <img src={t.icon} alt="" loading="lazy" draggable="false" />
+                    </span>
+                    <b className="cb-chip-name">{t.short || t.name}</b>
+                    <i className="cb-chip-tier">{TIER_LABEL[t.tier].toUpperCase()}</i>
+                  </button>
+                );
+              })}
             </div>
           </div>
-
-          {/* ---------- dossier HUD ---------- */}
-          <div className="hx-hud" ref={hudRef} aria-live="polite">
-            <p className="hx-cat mono hx-swap">
-              <i aria-hidden="true" />
-              {cur.cat} · T{cur.tier} {TIER_LABEL[cur.tier]} tier
-            </p>
-            <h3 className="hx-title hx-swap">{cur.name}</h3>
-            <p className="hx-desc hx-swap">{cur.desc}</p>
-            <p className="hx-rel hx-swap">
-              <em>pairs with</em>
-              {cur.rel.map((rid) => {
-                const rt = TECH.find((x) => x.id === rid);
-                return rt ? (
-                  <i key={rid}>
-                    <img src={rt.icon} alt="" loading="lazy" />
-                    {rt.name}
-                  </i>
-                ) : null;
-              })}
-            </p>
-          </div>
-
-          {/* ---------- position rail (ticks, no numbers) ---------- */}
-          <div className="hx-rail" aria-hidden="true">
-            <span className="hx-rail-track">
-              <i className="hx-rail-fill" ref={railFillRef} />
-            </span>
-            <span className="hx-rail-dots">
-              {list.map((_, i) => (
-                <i key={i} className="hx-tickdot" />
-              ))}
-            </span>
-          </div>
+          <p className="cb-stage-note mono" aria-hidden="true">
+            {isTouch() ? "TAP A CHIP — IT LIFTS OUT OF ITS SOCKET" : "HOVER A CHIP — IT LIFTS, ITS TRACES RUN HOT"}
+          </p>
         </div>
+
+        {dossier}
       </div>
-
-      {/* ---------- finale: the whole stack rolls past ---------- */}
-      <div className="hx-finale" aria-hidden="true">
-        <div className="mq hx-frow">
-          <div className="mq-track" style={{ "--mq-dur": "38s" }}>
-            {[...TECH, ...TECH].map((t, i) => (
-              <span className="hx-fitem" key={"a" + i}>
-                <img src={t.icon} alt="" loading="lazy" />
-                <b>{t.name}</b>
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="mq hx-frow">
-          <div className="mq-track is-rev" style={{ "--mq-dur": "46s" }}>
-            {[...TECH, ...TECH].reverse().map((t, i) => (
-              <span className="hx-fitem" key={"b" + i}>
-                <img src={t.icon} alt="" loading="lazy" />
-                <b>{t.name}</b>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      )}
     </section>
   );
 }
